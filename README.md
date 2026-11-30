@@ -32,7 +32,8 @@ It shows a night sky with the real shapes of Scorpius, Sagittarius, Orion and Si
 - It has no forms. Writing to Rhebe opens the visitor's own email, and the address is empty until Rhebe gives one.
 - Sound is off until someone asks for it, and it is made in the browser.
 - "Sing to the sky" and "Hum a note" listen through the microphone only when pressed, on the page only. Nothing is recorded, kept or sent.
-- The car is an original drawing. It carries no maker's name, badge or mascot.
+- The car is original, as a drawing and as a model. It carries no maker's name, badge or mascot.
+- On a computer that can draw it well, the car, the road, the land and the sky are a scene drawn in 3D, in both schemes. It is fetched only where it will run. A phone, a slower machine and reduced motion keep the drawing for now, and the scene steps back to the drawing by itself if it cannot keep up.
 - Earlier versions of the site are kept as they were. "Earlier versions", in the ribbon across the top of the preview, lists them.
 - A place kept for Rhebe to fill (a photograph, a note, a link) shows on the preview as a dashed box. On the site itself an empty place is simply not there.
 

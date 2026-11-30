@@ -44,13 +44,14 @@ export default function Hero() {
           ) : null}
           <h1 id="hero-title">{hero.title}</h1>
           <p className="lede">{hero.lede}</p>
+          {/* The plain facts sit with the words, above the way in: lower down, the lamp's light lies on the road. */}
+          <p className="hero-facts instr">{hero.facts}</p>
           <div className="hero-acts">
             <GetIn label={hero.getIn} />
             <a href="#offering" className="quiet-link">
               {hero.how}
             </a>
           </div>
-          <p className="hero-facts instr">{hero.facts}</p>
         </div>
 
         <NightVision stay={nightVision.stay} there={nightVision.there} />

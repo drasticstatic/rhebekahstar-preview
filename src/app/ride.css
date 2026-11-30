@@ -199,6 +199,22 @@ html[data-scene="3d"] .scene-stage {
   opacity: 1;
 }
 
+/* At night the scene composes its own dark for the words, so the veil steps back. */
+html[data-scene="3d"] .ride-main::before {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+/* At daybreak the words are dark, and the land they cross is not light: the veil stays, as morning mist on that side. */
+html[data-scene="3d"][data-scheme="daybreak"] .ride-main::before {
+  opacity: 0.85;
+}
+
+/* In the scene the camera lifts from the road to the sky through the lookout, so the words come once it has. */
+html[data-road="3d"] .lookout {
+  min-height: 230svh;
+}
+
 /* Once the scene is up, the drawn sky under it is not needed. */
 html[data-scene="3d"] .sky-stage {
   visibility: hidden;
@@ -601,8 +617,13 @@ html[data-face="ride"] :focus-visible {
 }
 
 .hero-facts {
-  margin-top: 1.25rem;
-  color: var(--ink-note);
+  margin-top: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* The second way in may lie across the lamp's light on the road, so its words carry a little of the ground with them. */
+.hero-acts .quiet-link {
+  text-shadow: 0 0 0.4rem var(--ground), 0 0 0.9rem var(--ground), 0 0 1.4rem var(--ground);
 }
 
 /* Said by the page to someone who stays: the sky is giving more. */
@@ -814,8 +835,9 @@ html[data-lights="down"] .door-light {
 }
 
 @media (max-width: 56rem) {
-  .hero {
-    padding-bottom: 46svh;
+  /* On a narrow screen the car has a row of its own under the words. */
+  .hero-inner {
+    padding-bottom: 46vw;
   }
 
   .hero-stage {
@@ -838,9 +860,9 @@ html[data-lights="down"] .door-light {
   display: none;
 }
 
-html[data-scene="3d"] .get-in-stretch {
+html[data-road="3d"] .get-in-stretch {
   display: block;
-  height: 150svh;
+  height: 90svh;
 }
 
 /* ---------- The ride: three hours ---------- */
@@ -906,7 +928,7 @@ html[data-scene="3d"] .get-in-stretch {
   color: var(--ink);
 }
 
-.hour h3 {
+html[data-face="ride"] .hour h3 {
   font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
   line-height: 0.96;
   letter-spacing: -0.016em;
@@ -1053,6 +1075,19 @@ html[data-scene="3d"] .get-in-stretch {
   left: 0;
   top: 40svh;
   max-width: 26rem;
+}
+
+/* In the third hour the ending takes the place of the paragraphs, once they have gone. */
+.ride-sec[data-live] .hour-three {
+  position: relative;
+}
+
+.ride-sec[data-live] .hour-three .hour-end {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  max-width: 33rem;
 }
 
 @media (max-width: 56rem) {

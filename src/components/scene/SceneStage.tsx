@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import type { Quality, RideScene } from "@/scene/contract";
-import { loadScene } from "@/scene/load";
+import type { Quality, RideScene, SkyMapInput } from "@/scene/contract";
+import { SCENE_PLAN, loadScene } from "@/scene/load";
 import { adapt } from "@/stores/adapt";
 import { effects, lights, rainbow, scheme } from "@/stores/dash";
 import { stage } from "@/stores/stage";
@@ -43,10 +43,12 @@ function canRun(): Quality | null {
   } catch {
     return null;
   }
-  return window.matchMedia("(pointer: coarse)").matches ? "low" : "mid";
+  /* Phones and tablets keep the drawing for now: the scene has not been timed on one yet. */
+  if (window.matchMedia("(pointer: coarse)").matches) return null;
+  return "mid";
 }
 
-export default function SceneStage() {
+export default function SceneStage({ sky }: { sky: SkyMapInput }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const path = usePathname();
   /* The front page only. (The path is given without the folder the site is served from.) */
@@ -65,6 +67,19 @@ export default function SceneStage() {
     let tops: number[] = [];
     let arrivalFrom = 0;
     let arrival = 1;
+    /* Is the scene the picture just now? Otherwise the drawn sky is, and the scene rests. */
+    let shown = false;
+    /*
+     * The slow-frame guard. A device that cannot draw the scene at a decent
+     * rate must not be left with a page that stutters: the frames drawn in
+     * each window of time are counted, and if they are too few the scene
+     * steps down for the rest of the visit and the drawn sky comes back.
+     */
+    let windowFrom = 0;
+    let windowFrames = 0;
+    let strikes = 0;
+    /* Frames drawn so far. The first one can take a while (the graphics chip is given its shaders), so the arrival's clock starts after it. */
+    let drawn = 0;
     const unsubscribe: (() => void)[] = [];
 
     /* Where each beat begins, in page pixels. Measured on load and whenever the page changes height. */
@@ -104,37 +119,77 @@ export default function SceneStage() {
     };
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      if (!scene || document.hidden || covered()) return;
+      if (!scene) return;
+      const j = journey();
+      const want = j >= SCENE_PLAN.from && SCENE_PLAN.schemes.includes(scheme.get());
+      if (want !== shown) {
+        shown = want;
+        mark("scene", want ? "3d" : null);
+        stage.setScene(want ? scene : null);
+      }
+      if (!shown || document.hidden || covered()) {
+        windowFrom = 0;
+        return;
+      }
+      if (SCENE_PLAN.guard) {
+        if (!windowFrom) {
+          /* The first frame of a stretch may be busy making its shaders; counting starts after it. */
+          windowFrom = now;
+          windowFrames = 0;
+        } else if (now - windowFrom >= 1500) {
+          const rate = (windowFrames * 1000) / (now - windowFrom);
+          strikes = rate < 20 ? strikes + 1 : 0;
+          windowFrom = now;
+          windowFrames = 0;
+          if (strikes >= 2) {
+            down();
+            return;
+          }
+        } else {
+          windowFrames += 1;
+        }
+      }
       if (arrival < 1) {
+        if (drawn < 2) arrivalFrom = now;
         const t = Math.min(1, (now - arrivalFrom) / ARRIVAL_MS);
         arrival = t * t * (3 - 2 * t);
       }
-      scene.set({
-        journey: journey(),
-        arrival,
-        adapt: adapt.get(),
-        breath: breath.get(),
-        pointer: effects.get().motion ? { x: leanX.get() * 2, y: leanY.get() * 2 } : { x: 0, y: 0 },
-      });
-      scene.frame(now);
+      /* If a graphics chip refuses a shader or loses its way mid-frame, the drawn sky comes back. */
+      try {
+        scene.set({
+          journey: j,
+          arrival,
+          adapt: adapt.get(),
+          breath: breath.get(),
+          pointer: effects.get().motion ? { x: leanX.get() * 2, y: leanY.get() * 2 } : { x: 0, y: 0 },
+        });
+        scene.frame(now);
+        drawn += 1;
+      } catch {
+        down();
+      }
     };
     /* The arrival is the one thing the page plays by itself. Any sign that the visitor wants to get on ends it. */
     const hurry = () => {
       if (arrival < 1) arrivalFrom = performance.now() - ARRIVAL_MS * 0.92;
     };
-    const down = () => {
+    /* Step down to the drawn sky. The page keeps the road's layout unless it is leaving, so nothing jumps under the reader. */
+    const down = (leaving = false) => {
       scene?.dispose();
       scene = null;
+      shown = false;
       stage.setScene(null);
       mark("scene", null);
+      if (leaving) mark("road", null);
     };
+    const lost = () => down();
 
     const start = async () => {
       const makers = await loadScene().catch(() => null);
       if (!makers || gone) return;
       try {
         scene = makers.createRideScene(
-          { canvas: el, quality, scheme: scheme.get(), lights: lights.get(), still: false },
+          { canvas: el, quality, scheme: scheme.get(), lights: lights.get(), still: false, sky },
           { createCar: makers.createCar },
         );
         await scene.ready;
@@ -142,11 +197,11 @@ export default function SceneStage() {
         down();
         return;
       }
-      if (gone) return down();
+      if (gone) return down(true);
 
       fit();
       /* At the top of the page, and only there, the car arrives. Anywhere else it is already at rest. */
-      arrival = window.scrollY < 8 ? 0 : 1;
+      arrival = SCENE_PLAN.arrival && window.scrollY < 8 ? 0 : 1;
       arrivalFrom = performance.now();
       scene.set({ scheme: scheme.get(), lights: lights.get(), rainbow: rainbow.get() ? 1 : 0, arrival });
 
@@ -160,14 +215,14 @@ export default function SceneStage() {
       window.addEventListener("touchmove", hurry, { passive: true });
       window.addEventListener("keydown", hurry);
       window.addEventListener("pointerdown", hurry);
-      el.addEventListener("webglcontextlost", down);
+      el.addEventListener("webglcontextlost", lost);
       const watch = new ResizeObserver(measure);
       watch.observe(document.body);
       unsubscribe.push(() => watch.disconnect());
 
-      stage.setScene(scene);
-      mark("scene", "3d");
-      /* Marking the page lays out the stretch for getting in, so the road is measured again. */
+      /* The page is told the road is there (which lays out the stretch for getting in), and the road is measured again.
+         Whether the scene is the picture is decided frame by frame, from how far along the reader is. */
+      mark("road", "3d");
       measure();
       frame = requestAnimationFrame(loop);
     };
@@ -190,11 +245,11 @@ export default function SceneStage() {
       window.removeEventListener("touchmove", hurry);
       window.removeEventListener("keydown", hurry);
       window.removeEventListener("pointerdown", hurry);
-      el.removeEventListener("webglcontextlost", down);
+      el.removeEventListener("webglcontextlost", lost);
       unsubscribe.forEach((stop) => stop());
-      down();
+      down(true);
     };
-  }, [home]);
+  }, [home, sky]);
 
   if (!home) return null;
   return (

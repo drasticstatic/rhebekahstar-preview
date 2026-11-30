@@ -121,6 +121,56 @@ export interface CreateSceneOptions {
   lights: Lights;
   /** Under reduced motion the scene draws still frames: no drift, no flicker, no film. */
   still: boolean;
+  /**
+   * The star map (added by the world). The page makes it from src/data/sky.ts with
+   * toSkyInput() in src/scene/world/skyInput.ts. Without it the sky still draws, with no figures.
+   */
+  sky?: SkyMapInput;
+}
+
+/** One star of the map. For the "road" group ra and dec are a small drawing (across and up), not sky positions. */
+export interface SkyStarInput {
+  id: string;
+  /** Right ascension, hours. */
+  ra: number;
+  /** Declination, degrees. */
+  dec: number;
+  /** Brightness: smaller is brighter. */
+  mag: number;
+  /** An amber star. */
+  warm?: boolean;
+}
+
+/** One figure: its stars, and the pairs of star ids to join, in the order the lines are drawn. */
+export interface SkyFigureInput {
+  key: string;
+  group: "summer" | "winter" | "road";
+  /** The star the eye goes to; project(key) answers with this star's place. */
+  lead: string;
+  stars: SkyStarInput[];
+  lines: [string, string][];
+}
+
+/** The star map as the scene takes it: shapes only, no words. */
+export interface SkyMapInput {
+  figures: SkyFigureInput[];
+}
+
+/** What the page hands to createRideScene() beside the options: the car's maker. */
+export interface SceneDeps {
+  createCar(options: CreateCarOptions): Car;
+}
+
+/** What the scene can say about its own cost (for the harness and the slow-frame guard; the page may ignore it). */
+export interface SceneStats {
+  quality: Quality;
+  drawCalls: number;
+  triangles: number;
+  points: number;
+  /** The middle interval between the last frames, in milliseconds. */
+  frameMs: number;
+  /** Time spent inside frame() itself, in milliseconds (submitting the work, not the GPU drawing it). */
+  cpuMs: number;
 }
 
 export interface RideScene {
@@ -135,4 +185,6 @@ export interface RideScene {
   /** The last frame took too long too often: the scene has lowered its own quality. The page may show nothing. */
   readonly degraded: boolean;
   dispose(): void;
+  /** Added by the world: the cost of the last frame. Optional, so a stand-in scene need not have it. */
+  stats?(): SceneStats;
 }

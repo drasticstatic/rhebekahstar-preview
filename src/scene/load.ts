@@ -3,10 +3,36 @@
  * two makers; everything heavy (three.js, the world, the car) is fetched only
  * when this is called, so a device that keeps the drawn sky never pays for it.
  *
- * Until the world and the car are in the lane this resolves to null, and the
- * page keeps the drawn sky and the drawn car.
+ * The world is in, and the silver car with it. SCENE_PLAN says which parts of
+ * the journey the scene is shown for while both are being finished.
  */
-import type { Car, CreateCarOptions, CreateSceneOptions, RideScene } from "./contract";
+import type { Car, CreateCarOptions, CreateSceneOptions, RideScene, Scheme } from "./contract";
+
+/*
+ * Where the scene is shown. Where it is not, the drawn sky and the drawn car are.
+ *
+ *   from     the scene comes up once the reader is this far along the journey.
+ *            0 is the roadside, the first screen.
+ *   schemes  the schemes it is shown in.
+ *   arrival  whether the car's arrival is played, once, at the top of the page.
+ *   guard    the slow-frame guard (SceneStage): a device that cannot keep a
+ *            decent rate is given the drawing back.
+ *
+ * A phone or a tablet, reduced motion, data-saver and a browser without
+ * WebGL 2 keep the drawing whatever this says (SceneStage decides that).
+ *
+ * NEXT_PUBLIC_SCENE_ALL=1 makes a look-at-everything build with the guard
+ * off, for photographing the scene on a machine with no graphics chip. It is
+ * never set for a build that is published.
+ */
+const ALL = process.env.NEXT_PUBLIC_SCENE_ALL === "1";
+
+export const SCENE_PLAN: { from: number; schemes: Scheme[]; arrival: boolean; guard: boolean } = {
+  from: 0,
+  schemes: ["night", "daybreak"],
+  arrival: true,
+  guard: !ALL,
+};
 
 export interface SceneMakers {
   createRideScene(options: CreateSceneOptions, deps: { createCar(options: CreateCarOptions): Car }): RideScene;
@@ -14,5 +40,6 @@ export interface SceneMakers {
 }
 
 export async function loadScene(): Promise<SceneMakers | null> {
-  return null;
+  const [scene, car] = await Promise.all([import("./index"), import("./car")]);
+  return { createRideScene: scene.createRideScene, createCar: car.createCar };
 }

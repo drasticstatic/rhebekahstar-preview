@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import SkyStage from "@/components/sky/SkyStage";
 import SceneStage from "@/components/scene/SceneStage";
+import { toSkyInput } from "@/scene/world/skyInput";
 import Pulse from "@/components/motion/Pulse";
 import Dashboard from "@/components/chrome/Dashboard";
 import Glovebox from "@/components/chrome/Glovebox";
@@ -43,6 +44,9 @@ export default function RideShell({ children }: { children: ReactNode }) {
     offering.steps[0],
   ];
 
+  /* The star map, as shapes only, for the scene in three.js. The words stay here. */
+  const skyInput = toSkyInput(figures);
+
   /* Parts of the programme that are not on the page, so the glovebox does not point at them. */
   const absent = [
     ...(prayer.on ? [] : ["/#prayer"]),
@@ -52,7 +56,7 @@ export default function RideShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SkyStage figures={figures} label={dash.skyLabel} />
-      <SceneStage />
+      <SceneStage sky={skyInput} />
       <Pulse />
       <Stardust />
       <Sound rootHz={voice.rootHz} note={voice.note} />
