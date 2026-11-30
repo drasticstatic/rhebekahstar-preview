@@ -1,0 +1,27 @@
+# what npm installs
+node_modules/
+
+# what the build writes (out-holding/ and out-preview/ are copies kept for the smoke tests)
+.next/
+out/
+out-*/
+next-env.d.ts
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+._*
+
+# secrets: never commit
+.env
+.env.*
+
+# editor / scratch
+*.log
+.vscode/
+
+# what Playwright writes when the smoke tests run
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

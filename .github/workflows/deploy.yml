@@ -1,0 +1,84 @@
+# Build the PREVIEW and publish it to GitHub Pages.
+#
+# This is the preview's workflow, and only the preview's. It belongs to the
+# preview mirror, drasticstatic/rhebekahstar-preview, which is served at
+# https://drasticstatic.github.io/rhebekahstar-preview/. It travels there with
+# the rest of the site's code. It never goes to the owner's own repository,
+# which keeps its own workflow and never builds the preview.
+#
+# The preview shows the whole ride under a ribbon that says who set it up. It
+# is built with NEXT_PUBLIC_PREVIEW=1 and served from a folder, so the build
+# is told which folder (NEXT_PUBLIC_BASE_PATH).
+#
+# Runs on every change to main, and by hand from the Actions tab. If the lint,
+# the build, the link check or the tripwire fails, nothing is published and
+# the preview that is already live stays exactly as it was.
+name: Deploy the preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time. A newer run waits for the one in progress to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Only ever on the preview mirror. Anywhere else this job is skipped, and so is the publish after it.
+    if: github.repository == 'drasticstatic/rhebekahstar-preview'
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_PREVIEW: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # GitHub Pages says which folder it serves this repository from. Every later step reads it.
+      - name: Tell the build which folder the preview is served from
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: echo "NEXT_PUBLIC_BASE_PATH=$BASE_PATH" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Check every link in the built site
+        run: python3 -I scripts/check-links.py --base "$NEXT_PUBLIC_BASE_PATH"
+
+      - name: Check that nothing private, and nobody's address, was built in
+        run: node scripts/tripwire.mjs
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

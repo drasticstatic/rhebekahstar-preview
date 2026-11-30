@@ -1,0 +1,374 @@
+/*
+ * The holding page: a ride is on its way.
+ *
+ * A night road under the sky, drawn here in the stylesheet alone, with two
+ * lamps far down the road coming slowly nearer. It follows the two schemes in
+ * globals.css, and its glow breathes 4-7-8: in for four seconds, held for
+ * seven, out for eight (nineteen seconds a breath).
+ *
+ * --hum goes from 0 to 1 while someone is humming and the page can hear a
+ * note: the star and the lamps brighten.
+ */
+html[data-face="holding"] {
+  --hum: 0;
+  --amber: #f3b872;
+}
+
+.holding {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  min-height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 70, "WONK" 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.holding .instr {
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-size: 0.9375rem;
+}
+
+.holding-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--sky-0), var(--sky-1) 42%, var(--sky-2) 78%, var(--sky-3));
+}
+
+.holding-sky > span {
+  position: absolute;
+  display: block;
+}
+
+/* Two planes of stars, each a tile of small dots. */
+.holding-stars {
+  inset: -6% -6% 30% -6%;
+  background-repeat: repeat;
+  opacity: 0.9;
+}
+
+.holding-stars-far {
+  background-image:
+    radial-gradient(1.2px 1.2px at 77.5% 63.6%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 75.2% 55.0%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 23.8% 84.4%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1px 1px at 11.9% 92.3%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 27.8% 76.6%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1px 1px at 48.3% 22.3%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1px 1px at 56.0% 39.7%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 15.1% 56.1%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 25.2% 11.6%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 5.9% 44.6%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 80.6% 57.4%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 45.4% 93.2%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 88.1% 71.2%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 86.2% 7.5%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 22.8% 8.6%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1px 1px at 73.4% 17.2%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 22.7% 60.4%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1px 1px at 92.1% 27.1%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 33.0% 40.6%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 61.3% 77.8%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 9.0% 42.7%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 21.1% 88.6%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1px 1px at 34.6% 20.0%, #ffe9d0 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 46.3% 26.6%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 37.1% 32.7%, #fff 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 79.8% 24.5%, #ffe9d0 50%, transparent 52%);
+  background-size: 613px 547px;
+  opacity: 0.6;
+}
+
+.holding-stars-near {
+  background-image:
+    radial-gradient(2.2px 2.2px at 83.4% 59.2%, #fff3dc 50%, transparent 52%),
+    radial-gradient(2.2px 2.2px at 67.0% 35.4%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(2.2px 2.2px at 34.4% 81.5%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 22.7% 82.6%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 75.4% 63.6%, #fff 50%, transparent 52%),
+    radial-gradient(2.2px 2.2px at 36.5% 60.4%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 32.5% 4.3%, #fff 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 97.0% 56.2%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 27.4% 25.8%, #fff 50%, transparent 52%),
+    radial-gradient(2.2px 2.2px at 25.5% 91.6%, #fff3dc 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 92.5% 23.0%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 75.8% 44.1%, #dfe5ff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 38.7% 32.5%, #fff3dc 50%, transparent 52%);
+  background-size: 911px 823px;
+}
+
+/* The Milky Way: one soft band, top right down towards the road. */
+.holding-way {
+  right: -20%;
+  top: -30%;
+  width: 46vmax;
+  height: 150vmax;
+  transform: rotate(45deg);
+  transform-origin: top right;
+  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--tone-tint) 36%, transparent), color-mix(in oklab, var(--tone-primary) 22%, transparent) 38%, transparent 68%);
+  opacity: 0.5;
+  filter: blur(12px);
+}
+
+/* Sirius: it flickers through the spectrum, and brightens when it hears a note. */
+.holding-sirius {
+  right: 31%;
+  top: 22%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 10px 3px #fff,
+    0 0 calc(34px + var(--hum) * 60px) calc(10px + var(--hum) * 22px) currentColor;
+  color: #cfd9ff;
+}
+
+.holding-ridge {
+  left: 0;
+  right: 0;
+  bottom: 13svh;
+  height: 16svh;
+  background: color-mix(in oklab, var(--tone-deep) 62%, black);
+  clip-path: polygon(0 62%, 9% 44%, 17% 54%, 28% 26%, 36% 40%, 47% 14%, 55% 34%, 64% 8%, 72% 30%, 83% 16%, 92% 36%, 100% 22%, 100% 100%, 0 100%);
+}
+
+/* The land, and on it the road: tar narrowing to the place the lamps come from, with a line down its middle. */
+.holding-road {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16svh;
+  background: linear-gradient(color-mix(in oklab, var(--tone-deep) 46%, black), color-mix(in oklab, var(--tone-deep) 20%, black));
+}
+
+.holding-road::before,
+.holding-road::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.holding-road::before {
+  background: linear-gradient(color-mix(in oklab, var(--tone-deep) 62%, black), color-mix(in oklab, var(--tone-deep) 34%, black));
+  clip-path: polygon(61.6% 0, 62.4% 0, 104% 100%, 26% 100%);
+}
+
+.holding-road::after {
+  background: repeating-linear-gradient(color-mix(in oklab, var(--amber) 70%, transparent) 0 14%, transparent 14% 30%);
+  clip-path: polygon(61.97% 0, 62.03% 0, 65.6% 100%, 64.4% 100%);
+  opacity: 0.8;
+}
+
+:root[data-scheme="daybreak"] .holding-ridge {
+  background: color-mix(in oklab, var(--tone-mid) 56%, var(--tone-tint));
+}
+
+:root[data-scheme="daybreak"] .holding-road {
+  background: linear-gradient(color-mix(in oklab, var(--tone-mid) 46%, var(--tone-tint)), color-mix(in oklab, var(--tone-mid) 62%, var(--tone-tint)));
+}
+
+:root[data-scheme="daybreak"] .holding-road::before {
+  background: linear-gradient(color-mix(in oklab, var(--tone-mid) 64%, var(--tone-tint)), color-mix(in oklab, var(--tone-deep) 46%, var(--tone-mid)));
+}
+
+:root[data-scheme="daybreak"] :is(.holding-stars, .holding-way) {
+  opacity: 0.18;
+}
+
+/* The two lamps, far down the road. */
+.holding-lamps {
+  left: 62%;
+  bottom: 15.4svh;
+  display: flex !important;
+  gap: 9px;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+}
+
+.holding-lamps i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6de;
+  box-shadow:
+    0 0 8px 2px #fff1c8,
+    0 0 calc(26px + var(--hum) * 40px) calc(8px + var(--hum) * 16px) color-mix(in oklab, var(--amber) 80%, transparent);
+}
+
+.holding-words {
+  position: relative;
+  width: min(100% - 2 * clamp(1.25rem, 6vw, 5rem), 68rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 9svh, 6rem) 22svh;
+}
+
+.holding-name {
+  color: var(--ink-soft);
+}
+
+.holding h1 {
+  max-width: 9ch;
+  margin-top: clamp(2rem, 9svh, 6rem);
+  font-size: clamp(2.8rem, 8.4vw, 6rem);
+  font-weight: 370;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.holding-lines {
+  max-width: 30rem;
+  margin-top: 2rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.holding-lines p + p {
+  margin-top: 0.7em;
+}
+
+.holding-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.6rem;
+  margin-top: 2.2rem;
+}
+
+.holding .hum {
+  max-width: 24rem;
+}
+
+.holding .hum-note {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Its two buttons. */
+.holding .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.holding .btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.holding .btn-main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.holding .btn-main:hover {
+  background: var(--accent-ink);
+}
+
+.holding .btn-quiet {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  border-color: var(--rule);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.holding .btn-quiet:hover,
+.holding .btn-quiet[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.holding-gift {
+  max-width: 34rem;
+  margin-top: 2.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.holding-gift a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+html[data-face="holding"] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Movement: the lamps come nearer over two minutes and start again; the stars drift; everything that glows breathes. */
+@media (prefers-reduced-motion: no-preference) {
+  .holding-lamps {
+    animation: nearer 120s linear infinite;
+  }
+
+  .holding-lamps i,
+  .holding-sirius {
+    animation: breathes 19s ease-in-out infinite;
+  }
+
+  .holding-sirius {
+    animation: breathes 19s ease-in-out infinite, flickers 2.3s steps(1) infinite;
+  }
+
+  .holding-stars-far {
+    animation: drifts 240s linear infinite;
+  }
+
+  .holding-stars-near {
+    animation: drifts 150s linear infinite;
+  }
+
+  @keyframes nearer {
+    0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
+    6% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(-50%) translateY(7svh) scale(2.6); opacity: 0; }
+  }
+
+  /* 4-7-8: four seconds up, seven held, eight down. */
+  @keyframes breathes {
+    0% { opacity: 0.62; }
+    21.05% { opacity: 1; }
+    57.89% { opacity: 1; }
+    100% { opacity: 0.62; }
+  }
+
+  @keyframes flickers {
+    0%, 100% { color: #cfd9ff; }
+    12% { color: #ff6b87; }
+    19% { color: #cfd9ff; }
+    34% { color: #62e3a4; }
+    41% { color: #cfd9ff; }
+    58% { color: #5cc8ff; }
+    63% { color: #ffb454; }
+    70% { color: #cfd9ff; }
+    86% { color: #b391ff; }
+    92% { color: #cfd9ff; }
+  }
+
+  @keyframes drifts {
+    to { background-position: -911px 60px; }
+  }
+}

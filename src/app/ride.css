@@ -1,0 +1,1617 @@
+/*
+ * The ride: everything the whole site wears once it is shown (the preview, or
+ * `ready` in src/data/site.ts). The scaffold's own styles are in globals.css
+ * and are left as they were; this file adds to them.
+ *
+ * Colour comes from the two schemes in globals.css. The few fixed colours
+ * here are light itself, not paint: silver, the cabin's amber, and the six
+ * colours of the spectrum, which this site only ever uses as light.
+ */
+:root {
+  --silver: #c8cedb;
+  --silver-lit: #f1f4f9;
+  --amber: #f3b872;
+  --sp-1: #ff6b87;
+  --sp-2: #ffb454;
+  --sp-3: #f6ef7a;
+  --sp-4: #62e3a4;
+  --sp-5: #5cc8ff;
+  --sp-6: #b391ff;
+  --spectrum: var(--sp-1), var(--sp-2), var(--sp-3), var(--sp-4), var(--sp-5), var(--sp-6);
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --dash-h: 3.5rem;
+  --road-h: 46svh;
+
+  /* The land under the sky, far to near. */
+  --ridge-far: color-mix(in oklab, var(--tone-deep) 74%, black);
+  --ridge-near: color-mix(in oklab, var(--tone-deep) 44%, black);
+  --land: color-mix(in oklab, var(--tone-deep) 24%, black);
+
+  /* The car's paint, top to sill, and its glass. */
+  --car-0: #f4f6fa;
+  --car-1: #c8cedb;
+  --car-2: #9199ae;
+  --car-3: #565c72;
+  --car-4: #23263a;
+  --car-under: rgba(8, 8, 20, 0.38);
+  --car-glass-0: #262a46;
+  --car-glass-1: #080912;
+  --car-line: rgba(20, 22, 40, 0.5);
+}
+
+:root[data-scheme="daybreak"] {
+  --ridge-far: color-mix(in oklab, var(--tone-primary) 26%, var(--tone-tint));
+  --ridge-near: color-mix(in oklab, var(--tone-mid) 40%, var(--tone-tint));
+  --land: color-mix(in oklab, var(--tone-mid) 52%, var(--tone-tint));
+
+  --car-0: #ffffff;
+  --car-1: #eceaf3;
+  --car-2: #c9c6dc;
+  --car-3: #9a96b8;
+  --car-4: #5d5a82;
+  --car-under: rgba(60, 50, 110, 0.22);
+  --car-glass-0: #6f6aa0;
+  --car-glass-1: #2b2850;
+  --car-line: rgba(40, 34, 90, 0.4);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-first="device"]:not([data-scheme]) {
+    --ridge-far: color-mix(in oklab, var(--tone-primary) 26%, var(--tone-tint));
+    --ridge-near: color-mix(in oklab, var(--tone-mid) 40%, var(--tone-tint));
+    --land: color-mix(in oklab, var(--tone-mid) 52%, var(--tone-tint));
+    --car-0: #ffffff;
+    --car-1: #eceaf3;
+    --car-2: #c9c6dc;
+    --car-3: #9a96b8;
+    --car-4: #5d5a82;
+    --car-under: rgba(60, 50, 110, 0.22);
+    --car-glass-0: #6f6aa0;
+    --car-glass-1: #2b2850;
+    --car-line: rgba(40, 34, 90, 0.4);
+  }
+}
+
+@media (max-width: 56rem) {
+  :root {
+    --road-h: 34svh;
+    --dash-h: 3.75rem;
+  }
+}
+
+/* ---------- The page ---------- */
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.55rem 0.9rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+html[data-face="ride"] body {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 70, "WONK" 0;
+  font-size: 1.125rem;
+  line-height: 1.66;
+  padding-bottom: var(--dash-h);
+}
+
+/* The car's instruments: times, switches, facts. */
+.instr {
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+html[data-face="ride"] :is(h1, h2, h3) {
+  font-weight: 370;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+html[data-face="ride"] h2 {
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  margin-bottom: 1.4rem;
+  scroll-margin-top: 5rem;
+}
+
+html[data-face="ride"] h2:focus {
+  outline: none;
+}
+
+html[data-face="ride"] h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.12;
+  margin: 2.2rem 0 0.7rem;
+}
+
+html[data-face="ride"] p + p {
+  margin-top: 0.9em;
+}
+
+.lead {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.aside {
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+/* The sky, behind everything. */
+.sky-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.sky-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stardust {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* A veil on the side the words are on, so they read against the stars without a box round them. */
+.ride-main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--ground) 84%, transparent) 0%, color-mix(in oklab, var(--ground) 52%, transparent) 30%, transparent 58%);
+}
+
+@media (max-width: 56rem) {
+  .ride-main::before {
+    background: color-mix(in oklab, var(--ground) 58%, transparent);
+  }
+}
+
+.shell {
+  width: min(100% - 2 * var(--gutter), 88rem);
+  margin-inline: auto;
+}
+
+.col {
+  max-width: 31rem;
+}
+
+.band {
+  position: relative;
+  padding-block: clamp(5rem, 15svh, 10rem);
+}
+
+/* ---------- The top: the name, the ribbon ---------- */
+
+.preview-ribbon {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  padding: 0.5rem var(--gutter);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.preview-ribbon a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ride-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4.5rem;
+}
+
+.ride-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* One small star beside the name. It breathes with everything else. */
+.ride-star {
+  width: 0.62rem;
+  height: 0.62rem;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+/* The way to the Room sits on its own small ground, so it reads over the brightest part of the sky. */
+.ride-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ground) 62%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-weight: 500;
+}
+
+.ride-nav-link:hover {
+  border-color: var(--accent);
+}
+
+.quiet-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.quiet-link:hover {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+.ride-footer {
+  position: relative;
+  padding-block: 2.5rem 3rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.btn-main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-main:hover {
+  background: var(--accent-ink);
+}
+
+.btn-quiet {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  border-color: var(--rule);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.btn-quiet:hover,
+.btn-quiet[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* The focus ring is light too: a ring of the page's accent, clear on either scheme. */
+html[data-face="ride"] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+html[data-face="ride"] .btn:focus-visible,
+html[data-face="ride"] .icon-btn:focus-visible {
+  border-radius: 999px;
+}
+
+/* ---------- The pull-over ---------- */
+
+.hero {
+  position: relative;
+  /* What can be seen between the top rows and the dashboard. */
+  min-height: calc(100svh - 6.9rem - var(--dash-h));
+  overflow: clip;
+}
+
+.hero-land {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ridge {
+  position: absolute;
+  left: -3%;
+  right: -3%;
+}
+
+.ridge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ridge-far {
+  bottom: 20svh;
+  height: 17svh;
+  fill: var(--ridge-far);
+}
+
+.ridge-near {
+  bottom: 14svh;
+  height: 15svh;
+  fill: var(--ridge-near);
+}
+
+.hero-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18svh;
+  /* The road the car stands on: a pale line at its far edge, then tar. */
+  background:
+    linear-gradient(color-mix(in oklab, var(--ink) 16%, transparent), transparent 2px),
+    linear-gradient(var(--ridge-near), var(--land) 50%, color-mix(in oklab, var(--land) 0%, transparent));
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100svh - 6.9rem - var(--dash-h));
+}
+
+.hero-words {
+  position: relative;
+  z-index: 3;
+  max-width: 31rem;
+  padding-top: clamp(2.5rem, 11svh, 7rem);
+}
+
+.hero h1 {
+  font-size: clamp(2.9rem, 6.2vw, 5.9rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  max-width: 7.6em;
+}
+
+.lede {
+  margin-top: 1.6rem;
+  font-size: clamp(1.2rem, 1.7vw, 1.42rem);
+  line-height: 1.45;
+  max-width: 24em;
+}
+
+.hero-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.6rem;
+  margin-top: 2rem;
+}
+
+.hero-facts {
+  margin-top: 1.3rem;
+  color: var(--ink-soft);
+}
+
+/* The stage the car stands on: the right of the screen, down on the road. */
+.hero-stage {
+  position: absolute;
+  right: calc(-1 * var(--gutter) + 1rem);
+  bottom: 0;
+  width: min(72vw, 74rem);
+  aspect-ratio: 1000 / 440;
+  z-index: 2;
+}
+
+.car-drawn,
+.car-3d {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease;
+}
+
+.car-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.car-3d {
+  opacity: 0;
+  inset: -34% -5% -14% -14%;
+  /* Its edges fade into the page, so the ground it stands on has no seam. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 94%, transparent), linear-gradient(#000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 94%, transparent), linear-gradient(#000 88%, transparent);
+  mask-composite: intersect;
+}
+
+.car-canvas,
+.car-canvas canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-stage[data-ready] .car-3d {
+  opacity: 1;
+}
+
+.hero-stage[data-ready] .car-drawn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.in-3d {
+  position: absolute;
+  right: calc(var(--gutter) + 1.5rem);
+  top: -1rem;
+  z-index: 4;
+}
+
+.hero-stage[data-ready] .in-3d {
+  display: none;
+}
+
+/* The drawn car's paint and glass, set by the scheme. */
+.cs-p0 { stop-color: var(--car-0); }
+.cs-p1 { stop-color: var(--car-1); }
+.cs-p2 { stop-color: var(--car-2); }
+.cs-p3 { stop-color: var(--car-3); }
+.cs-p4 { stop-color: var(--car-4); }
+.cs-g0 { stop-color: var(--car-glass-0); }
+.cs-g1 { stop-color: var(--car-glass-1); }
+.cs-under { fill: var(--car-under); }
+.cs-line { stroke: var(--car-line); }
+.cs-lens { fill: #fff3d0; }
+.cs-tail { fill: #d7323c; }
+.cs-sheen { opacity: 0.55; }
+.cs-beam { opacity: 0.5; }
+.cs-pool { opacity: 0.9; }
+
+:root[data-scheme="daybreak"] :is(.cs-beam) { opacity: 0.08; }
+:root[data-scheme="daybreak"] .cs-pool { opacity: 0.35; }
+
+/* The lamps follow the lights switch. */
+html[data-lights="down"] .cs-beam { opacity: 0; }
+html[data-lights="down"] .cs-lens { fill: #8d8a86; }
+html[data-lights="down"] .cs-sheen { opacity: 0.12; }
+html[data-lights="full"] .cs-beam { opacity: 0.85; }
+html[data-lights="full"] .cs-sheen { opacity: 0.9; }
+html[data-rainbow] .cs-sheen { opacity: 1; }
+
+/* Where the open door is, on the drawn car: about two thirds along, at waist height. */
+.door-at {
+  position: absolute;
+  left: 61%;
+  top: 44%;
+  width: 6%;
+  height: 20%;
+}
+
+/* The star on the bonnet (a find, for a pointer). */
+.bonnet-star {
+  position: absolute;
+  left: 4.5%;
+  top: 33%;
+  width: 5.5%;
+  height: 15%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The light from the door, lying along the road towards the words: warm at the door, the spectrum further out. */
+.door-light {
+  position: absolute;
+  right: 37%;
+  bottom: 6%;
+  width: 98%;
+  height: 9%;
+  border-radius: 50%;
+  background: linear-gradient(270deg, #fff1d0 0%, var(--amber) 14%, var(--sp-2) 32%, var(--sp-1) 46%, var(--sp-6) 60%, var(--sp-5) 74%, var(--sp-4) 86%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse at 78% 50%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 78% 50%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 72%);
+  filter: blur(9px);
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+:root[data-scheme="daybreak"] .door-light {
+  mix-blend-mode: normal;
+  opacity: 0.3;
+}
+
+html[data-lights="down"] .door-light {
+  opacity: 0.28;
+  filter: blur(9px) saturate(0.35);
+}
+
+html[data-rainbow] .door-light {
+  opacity: 0.75;
+}
+
+html[data-seen] .door-light {
+  animation: seen 2.4s ease-out;
+}
+
+@keyframes seen {
+  0%, 100% { opacity: 0.5; }
+  18%, 52% { opacity: 1; }
+  34% { opacity: 0.55; }
+}
+
+.hero-stage[data-winking] .cs-lens,
+.hero-stage[data-winking] .cs-beam {
+  animation: wink-a 0.9s steps(1);
+}
+
+.hero-stage[data-winking="b"] .cs-lens,
+.hero-stage[data-winking="b"] .cs-beam {
+  animation-name: wink-b;
+}
+
+@keyframes wink-a {
+  0%, 34%, 68% { opacity: 0.05; }
+  17%, 51%, 85% { opacity: 1; }
+}
+
+@keyframes wink-b {
+  0%, 34%, 68% { opacity: 0.05; }
+  17%, 51%, 85% { opacity: 1; }
+}
+
+/* The one thing the page plays by itself: the car comes to rest, the door opens, the light unrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  .car-drawn {
+    animation: arrive 2.6s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  }
+
+  .cs-door,
+  .cs-pool {
+    animation: door-opens 0.8s ease-out 2.5s both;
+  }
+
+  .door-light {
+    animation: light-unrolls 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 3s both;
+  }
+
+  @keyframes arrive {
+    from { transform: translateX(46%); }
+    86% { transform: translateX(-0.4%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes door-opens {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes light-unrolls {
+    from { clip-path: inset(-40% 0 -40% 100%); }
+    to { clip-path: inset(-40% 0 -40% 0); }
+  }
+}
+
+/* The step through the door. */
+.step-through {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--door-x) var(--door-y), #fff6de 0%, #f8d9a8 34%, #f3b872 62%, #b9682e 100%);
+}
+
+@media (max-width: 56rem) {
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-words {
+    padding-top: 1.5rem;
+  }
+
+  .hero-stage {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 128%;
+    margin: auto -22% 2svh -6%;
+  }
+
+  .door-light {
+    width: 74%;
+    right: 36%;
+  }
+
+  .in-3d {
+    right: 26%;
+    top: -2.6rem;
+  }
+
+  .ridge-far { bottom: 10svh; height: 12svh; }
+  .ridge-near { bottom: 6svh; height: 10svh; }
+  .hero-ground { height: 8svh; }
+}
+
+/* ---------- The ride: three hours ---------- */
+
+.ride-sec {
+  position: relative;
+  padding-top: clamp(5rem, 14svh, 9rem);
+}
+
+.ride-open {
+  padding-bottom: 3rem;
+}
+
+.ride-road {
+  position: relative;
+  height: var(--road-h);
+  pointer-events: none;
+}
+
+.ride-road canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: relative;
+  z-index: 1;
+  padding-block: 4rem;
+}
+
+.hour-name {
+  color: var(--accent-ink);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+html[data-face="ride"] .hour h3 {
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  line-height: 1.02;
+  margin: 0 0 1.3rem;
+}
+
+.fading {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  line-height: 1.5;
+}
+
+.fading span {
+  display: inline;
+}
+
+.light-phrase {
+  margin: 2.5rem 0 0;
+}
+
+.light-phrase p,
+.said p {
+  font-size: clamp(1.7rem, 3.3vw, 2.9rem);
+  line-height: 1.16;
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.015em;
+  color: var(--accent-ink);
+  text-shadow: 0 0 2.2rem color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.said {
+  margin-top: 2.6rem;
+}
+
+.said p {
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+}
+
+.potency {
+  margin-top: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.hour-end {
+  margin-top: 1.6rem;
+}
+
+.water {
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.02em;
+  margin-top: 1.4rem !important;
+}
+
+.later {
+  color: var(--ink-soft);
+  margin-top: 1.2rem !important;
+}
+
+/* With motion: each hour is held in place while the page moves through it, and the road stays along the bottom. */
+.ride-sec[data-live] .ride-road {
+  position: sticky;
+  top: calc(100svh - var(--road-h) - var(--dash-h));
+  margin-bottom: calc(-1 * var(--road-h));
+  z-index: 0;
+}
+
+.ride-sec[data-live] {
+  /* Room at the end for the road to pass off the screen before the next part begins. */
+  padding-bottom: var(--road-h);
+}
+
+.ride-sec[data-live] .scene {
+  padding: 0;
+}
+
+.ride-sec[data-live] .scene-one { height: 210svh; }
+.ride-sec[data-live] .scene-two { height: 430svh; }
+.ride-sec[data-live] .scene-three { height: 300svh; }
+
+.ride-sec[data-live] .scene-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-top: clamp(4.5rem, 12svh, 7.5rem);
+}
+
+.ride-sec[data-live] .hour {
+  position: relative;
+}
+
+/* In the second hour everything after the paragraph takes the same place, one thing at a time. */
+.ride-sec[data-live] .hour-two .light-phrase,
+.ride-sec[data-live] .hour-two .potency {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+
+.ride-sec[data-live] .hour-two .light-phrase {
+  top: 3.5rem;
+}
+
+.ride-sec[data-live] .hour-two .potency {
+  top: calc(3.5rem + 2 * clamp(1.7rem, 3.3vw, 2.9rem) * 1.16 + 1.4rem);
+}
+
+.ride-sec[data-live] .hour-three .hour-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.4rem;
+  margin: 0;
+}
+
+/* ---------- The lookout ---------- */
+
+.lights,
+.ways,
+.lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.6rem;
+}
+
+.lights button,
+.ways button,
+.lengths button,
+.gb-choice button {
+  min-height: 2.75rem;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--surface) 60%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.lights button:hover,
+.ways button:hover,
+.lengths button:hover,
+.gb-choice button:hover {
+  border-color: var(--accent);
+}
+
+.lights button[aria-pressed="true"],
+.ways button[aria-pressed="true"],
+.lengths button[aria-pressed="true"],
+.gb-choice button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.field-note {
+  margin-top: 1.5rem;
+  min-height: 8.5rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--accent);
+}
+
+.field-name {
+  font-size: 1.5rem;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  line-height: 1.2;
+}
+
+.field-empty {
+  color: var(--ink-soft);
+  padding-top: 0.35rem;
+}
+
+/* ---------- The plain parts of the road ---------- */
+
+.steps,
+.rules {
+  counter-reset: step;
+  margin-top: 1.8rem;
+}
+
+.steps li,
+.rules li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.9rem 0 0.9rem 3rem;
+  border-top: 1px solid var(--rule);
+}
+
+.steps li:last-child,
+.rules li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.steps li::before,
+.rules li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.78rem;
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--accent-ink);
+}
+
+.rules strong,
+.kept strong {
+  font-weight: 560;
+}
+
+.kinds,
+.kept {
+  margin-top: 0.6rem;
+}
+
+.kinds li,
+.kept li {
+  position: relative;
+  padding: 0.3rem 0 0.3rem 1.4rem;
+}
+
+.kinds li::before,
+.kept li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.95em;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.kept {
+  margin-top: 2rem;
+}
+
+.write {
+  margin-top: 2rem;
+}
+
+.write .aside {
+  margin-top: 0.7rem;
+}
+
+.waiting {
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  color: var(--ink-soft);
+}
+
+.spaces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 1.2rem;
+  margin-block: 1.6rem 1.2rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--rule);
+}
+
+.spaces dt {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.spaces dd {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.yours {
+  margin-bottom: 1.2rem;
+  color: var(--accent-ink);
+}
+
+.openings li {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.circles {
+  margin-block: 1.4rem;
+}
+
+.circles li {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.circles li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.circle-name {
+  font-size: 1.5rem;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  margin-right: 0.5rem;
+}
+
+.circles .instr {
+  color: var(--ink-soft);
+}
+
+.sign-off {
+  padding-block: clamp(5rem, 16svh, 11rem) clamp(6rem, 20svh, 13rem);
+}
+
+.sign-off-line {
+  font-size: clamp(2rem, 4.6vw, 4.1rem);
+  line-height: 1.06;
+  font-style: italic;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.02em;
+  max-width: 13em;
+}
+
+/* ---------- The dashboard ---------- */
+
+.dashboard {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  height: var(--dash-h);
+  background: color-mix(in oklab, var(--ground) 93%, transparent);
+  border-top: 1px solid var(--rule);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  transition: opacity 0.6s;
+}
+
+/* A hair of the spectrum along its top edge: starlight on the dashboard's rim. */
+.dashboard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--spectrum), transparent);
+  opacity: 0.55;
+}
+
+.dashboard[data-lights="down"]::before {
+  opacity: 0;
+}
+
+html[data-seen] .dashboard::before {
+  opacity: 1;
+  height: 2px;
+}
+
+.dashboard-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+}
+
+.dash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.6rem;
+  padding: 0 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dash-btn:hover {
+  border-color: var(--rule);
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+
+.dash-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent-ink);
+  flex: none;
+}
+
+.dash-label {
+  color: var(--ink-soft);
+}
+
+.dash-value {
+  font-weight: 600;
+}
+
+.lamp-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 0.15rem;
+}
+
+.lamp-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+
+.lamp-dots i[data-on="true"] {
+  background: var(--accent);
+}
+
+.dash-clock {
+  margin: 0 0.5rem 0 auto;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 64rem) {
+  .dash-clock {
+    display: none;
+  }
+
+  .dash-glovebox {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .dash-label,
+  .dash-glovebox .dash-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dash-btn {
+    padding: 0 0.6rem;
+    height: 2.75rem;
+  }
+
+  .lamp-dots {
+    display: none;
+  }
+}
+
+/* ---------- The glovebox ---------- */
+
+.glovebox {
+  position: fixed;
+  inset: auto 0 var(--dash-h) 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(78svh, 44rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glovebox::backdrop {
+  background: color-mix(in oklab, var(--night) 55%, transparent);
+}
+
+.glovebox[open] {
+  animation: glovebox-opens 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes glovebox-opens {
+  from { transform: translateY(1.5rem); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.glovebox-inner {
+  width: min(100% - 2 * var(--gutter), 88rem);
+  margin-inline: auto;
+  padding-block: 1.6rem 2.2rem;
+}
+
+.glovebox-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.glovebox h2 {
+  font-family: var(--font-display);
+  font-size: 2rem !important;
+  margin: 0 0 0.2rem !important;
+}
+
+.glovebox-top p {
+  color: var(--ink-soft);
+}
+
+.glovebox h3 {
+  font-family: var(--font-sans);
+  font-variation-settings: normal !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  color: var(--ink-soft);
+  margin: 0 0 0.7rem !important;
+}
+
+.glovebox-cols {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.9fr;
+  gap: 2.5rem;
+}
+
+@media (max-width: 60rem) {
+  .glovebox-cols {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+}
+
+.gb-facts li {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.gb-choice {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.9rem;
+}
+
+.gb-choice legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.gb-choice div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.gb-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gb-toggle small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.gb-knob {
+  position: relative;
+  flex: none;
+  width: 2.6rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--rule);
+  transition: background-color 0.2s;
+}
+
+.gb-knob::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: calc(1.5rem - 6px);
+  height: calc(1.5rem - 6px);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+
+.gb-toggle[aria-checked="true"] .gb-knob {
+  background: var(--accent);
+}
+
+.gb-toggle[aria-checked="true"] .gb-knob::after {
+  transform: translateX(1.1rem);
+  background: var(--on-accent);
+}
+
+.gb-jump {
+  margin-bottom: 1.4rem;
+}
+
+.gb-jump a {
+  display: block;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.gb-jump a:hover {
+  color: var(--accent-ink);
+}
+
+.gb-keys div {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.3rem 0;
+}
+
+.gb-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gb-keys dd {
+  color: var(--ink-soft);
+}
+
+/* ---------- The finds ---------- */
+
+.find-robin {
+  position: fixed;
+  left: clamp(0.75rem, 3vw, 2.5rem);
+  bottom: calc(var(--dash-h) - 3px);
+  z-index: 49;
+  pointer-events: none;
+}
+
+.find-glass {
+  position: fixed;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: calc(var(--dash-h) + 1rem);
+  z-index: 49;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2rem color-mix(in oklab, var(--sp-5) 60%, transparent));
+}
+
+/* Rainbow Warriors: the spectrum, off its lead. Only light, still. */
+html[data-rainbow] .ride-star,
+html[data-rainbow] .kinds li::before,
+html[data-rainbow] .kept li::before {
+  background: conic-gradient(var(--spectrum), var(--sp-1));
+}
+
+html[data-rainbow] .dashboard::before {
+  opacity: 1;
+  height: 2px;
+}
+
+html[data-rainbow] :is(.light-phrase, .said) p,
+html[data-rainbow] .sign-off-line {
+  background: linear-gradient(90deg, var(--spectrum));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* ---------- Lights down: quiet the mind ---------- */
+
+html[data-lights="down"] .ride-header nav,
+html[data-lights="down"] .hero-facts,
+html[data-lights="down"] .in-3d {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-lights="down"] .ride-header:focus-within nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-lights="down"] .dashboard {
+  opacity: 0.4;
+}
+
+html[data-lights="down"] .dashboard:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+html[data-lights="down"] :is(.light-phrase, .said) p {
+  text-shadow: none;
+}
+
+/* ---------- The Room ---------- */
+
+.room {
+  position: relative;
+  flex: 1;
+  min-height: calc(100svh - 9rem);
+  padding-block: clamp(1.5rem, 6svh, 4rem) 5rem;
+}
+
+.room h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+  margin-bottom: 1.2rem;
+}
+
+.room-light {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.room-glow {
+  position: absolute;
+  left: -7.5rem;
+  top: -7.5rem;
+  width: 15rem;
+  height: 15rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--amber) 80%, white) 0%, color-mix(in oklab, var(--amber) 55%, transparent) 26%, color-mix(in oklab, var(--sp-6) 26%, transparent) 54%, transparent 70%);
+  opacity: 0.6;
+}
+
+.fermata {
+  position: absolute;
+  left: -2.4rem;
+  top: -11rem;
+  width: 4.8rem;
+  color: var(--ink);
+  opacity: 0.22;
+  transition: opacity 1.6s ease;
+}
+
+.fermata[data-on] {
+  opacity: 0.95;
+}
+
+.room-words {
+  position: relative;
+  z-index: 1;
+}
+
+.breath-word {
+  margin: 1.8rem 0 1.2rem !important;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  min-height: 1.5em;
+}
+
+.way {
+  margin-top: 1.3rem;
+  min-height: 9rem;
+}
+
+.way .btn {
+  margin-top: 1.2rem;
+}
+
+.room-end {
+  min-height: 1px;
+}
+
+.room-end .water {
+  margin-top: 2rem !important;
+}
+
+.sing {
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sing-name {
+  font-weight: 600;
+  margin-bottom: 0.7rem;
+}
+
+.hum-note {
+  margin-top: 0.7rem !important;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  max-width: 28rem;
+}
+
+.note-kept {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 2.2rem 0 2rem !important;
+  color: var(--ink-soft);
+}
+
+.note-kept svg {
+  width: 1.7rem;
+  flex: none;
+}
+
+.kept-line {
+  flex: 0 0 4.5rem;
+  border-bottom: 1px dashed var(--rule);
+  transform: translateY(0.3rem);
+}
+
+/* While someone sits, the page steps back. */
+.room[data-sitting] .room-words :is(h1, .lead, .aside, .sing, .note-kept) {
+  opacity: 0.28;
+  transition: opacity 2.5s ease;
+}
+
+html:has(.room[data-sitting]) :is(.ride-header, .preview-ribbon, .ride-footer) {
+  opacity: 0.25;
+  transition: opacity 2.5s ease;
+}
+
+html:has(.room[data-sitting]) .dashboard {
+  opacity: 0.3;
+}
+
+html:has(.room[data-sitting]) :is(.ride-header, .dashboard):is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+@media (max-width: 56rem) {
+  .room-light {
+    top: 30%;
+  }
+
+  .room-glow {
+    left: -6.5rem;
+    top: -6.5rem;
+    width: 13rem;
+    height: 13rem;
+    opacity: 0.45;
+  }
+
+  .fermata {
+    top: -9.5rem;
+  }
+}
+
+/* ---------- Without motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-face="ride"] *,
+  html[data-face="ride"] *::before,
+  html[data-face="ride"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
