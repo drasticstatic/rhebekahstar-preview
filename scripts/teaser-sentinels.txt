@@ -1,0 +1,52 @@
+# teaser-sentinels.txt: words the teaser must never carry.
+#
+# The teaser is the holding page that every address shows while `ready` is
+# false in src/data/site.ts. The whole ride is built from the same code, so a
+# mistake could leave the ride's words inside the teaser's files, hidden in a
+# script where no visitor sees them but anyone who looks can read them.
+#
+# List a few phrases here that appear ONLY in the whole ride: a heading, a
+# line of the offering, the name of a session. After a teaser build, run
+#
+#     node scripts/tripwire.mjs --teaser
+#
+# and it fails if any phrase below is found anywhere in out/.
+#
+# How to write them:
+#   - one phrase per line, exactly as the site says it
+#   - upper and lower case do not matter, and neither does spacing
+#   - a line that starts with # is a comment, and an empty line is skipped
+#   - choose phrases the holding page itself never says, or the check will
+#     fail on the teaser's own words
+#
+# This file is published with the site's code, so list nothing here that the
+# preview does not already show.
+#
+# No phrases are listed yet. The site's author adds them below this line.
+
+# One phrase from each of the ride's data files. None of them may be in the holding page's build.
+There's room in the car
+Three hours, and the pace is yours
+The words run out
+Rules of the road
+When Rhebe drives
+Thumb out
+Rhebe's wish list
+The lookout
+Why so Sirius
+Fellow travellers
+Missionaries of Magic
+Dreamscapers Adventures United
+the gems are dug out
+big glass of water
+Sing to the sky
+The glovebox
+Rainbow Warriors
+Kept for Rhebe's note
+instrument of your peace
+Always welcome
+What a ride is not
+The hour after
+getting used to the dark
+The time machine
+You are here

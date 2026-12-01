@@ -1,0 +1,40 @@
+{
+  "name": "about-me-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small site served by GitHub Pages. Every word lives in src/data.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "NEXT_PUBLIC_PREVIEW=1 next dev",
+    "dev:teaser": "next dev",
+    "build": "next build",
+    "build:preview": "NEXT_PUBLIC_PREVIEW=1 next build",
+    "lint": "eslint",
+    "check-links": "python3 -I scripts/check-links.py",
+    "serve:out": "node scripts/serve-out.mjs",
+    "test:smoke": "playwright test",
+    "build:faces": "node scripts/build-faces.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^14.7.1",
+    "lucide-react": "^1.18.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.186.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
