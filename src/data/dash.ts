@@ -44,7 +44,11 @@ export const dash: {
     about: string;
     room: string;
   };
+  /** On a phone or a tablet: the offer of the scene in 3D, and what it says while the scene is fetched. */
   in3d: string;
+  in3dComing: string;
+  /** The same offer on the dashboard, where there is room for a word. */
+  in3dShort: string;
   skyLabel: string;
   carLabel: string;
   carStill: string;
@@ -104,7 +108,9 @@ export const dash: {
     room: "The Room",
   },
 
-  in3d: "See the car in 3D",
+  in3d: "See the road in 3D",
+  in3dComing: "The road is on its way",
+  in3dShort: "3D",
   skyLabel: "A night sky with the Milky Way, Scorpius, Sagittarius, Orion and Sirius.",
   carLabel: "A long silver car at rest on the road, its rear door open and warm light coming out. Drag to look round it on full beam.",
   carStill: "A long silver car at rest on a night road, its rear door open and warm light spilling onto the road.",

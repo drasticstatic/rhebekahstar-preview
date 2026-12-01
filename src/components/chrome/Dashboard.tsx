@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Lightbulb, Moon, PanelBottomOpen, Sunrise, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Box, Lightbulb, Moon, PanelBottomOpen, Sunrise, Volume2, VolumeX } from "lucide-react";
 import type { dash } from "@/data/dash";
 import { audio } from "@/stores/audio";
 import { glovebox, lights, nextLights, scheme, sound } from "@/stores/dash";
+import { stage, type SceneOffer } from "@/stores/stage";
 
 type Words = typeof dash;
 
@@ -12,12 +13,19 @@ type Words = typeof dash;
  * controls, each a button that steps to its next setting and says where it
  * is: the sky (the scheme), the lights (the car's lamps, and how much is going
  * on), and sound. Then the hour where Rhebe is, and the glovebox.
+ *
+ * On a phone or a tablet that could show the scene in three.js there is a
+ * fourth, for as long as the offer stands: it asks for the scene (SceneAsk
+ * makes the same offer in words on the first screen).
  */
+const noOffer = (): SceneOffer => "no";
+
 export default function Dashboard({ words, zone }: { words: Words; zone: string }) {
   const worn = scheme.use();
   const lamps = lights.use();
   const on = sound.use();
   const open = glovebox.use();
+  const offer = useSyncExternalStore(stage.onOffer, () => stage.offer, noOffer);
   const clock = useClock(zone, words.clock);
 
   const lampWord = lamps === "down" ? words.lights.down : lamps === "full" ? words.lights.full : words.lights.dipped;
@@ -54,6 +62,21 @@ export default function Dashboard({ words, zone }: { words: Words; zone: string 
           <span className="dash-label">{words.sound.label}</span>
           <span className="dash-value">{on ? words.sound.on : words.sound.off}</span>
         </button>
+
+        {offer !== "no" ? (
+          <button
+            type="button"
+            className="dash-btn"
+            onClick={() => stage.askForScene()}
+            disabled={offer === "coming"}
+            aria-label={offer === "coming" ? words.in3dComing : words.in3d}
+            title={offer === "coming" ? words.in3dComing : words.in3d}
+            data-control="road"
+          >
+            <Box aria-hidden="true" />
+            <span className="dash-value">{words.in3dShort}</span>
+          </button>
+        ) : null}
 
         <p className="dash-clock" aria-live="off">
           {clock}

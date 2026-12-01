@@ -3,6 +3,8 @@ import CarStill from "@/components/hero/CarStill";
 import HeroStage from "@/components/hero/HeroStage";
 import GetIn from "@/components/hero/GetIn";
 import NightVision from "@/components/hero/NightVision";
+import SceneAsk from "@/components/scene/SceneAsk";
+import { ARRIVES_FIRST } from "@/scene/load";
 import { hero, nightVision } from "@/data/session";
 import { dash } from "@/data/dash";
 import { finds } from "@/data/finds";
@@ -18,9 +20,26 @@ import { finds } from "@/data/finds";
  * and its light) is what a visitor sees first, and all that a device without
  * 3D, or a browser without scripts, ever needs.
  */
+
+/*
+ * Run as the page is read, before the first paint. A device that is about to
+ * be given the scene keeps the drawn car off the road, so that the scene's
+ * own car can arrive on an empty one (html[data-car="away"] in ride.css).
+ * These are the tests the scene's stage makes (SceneStage), less the one for
+ * WebGL, which costs too much to make here; the stage takes the mark off if
+ * the scene is not coming. If nothing has said the road is there after twelve
+ * seconds, the drawn car comes back by itself.
+ */
+const CAR_AWAY =
+  'try{var d=document.documentElement,n=navigator;if(!(matchMedia("(prefers-reduced-motion: reduce)").matches||' +
+  'matchMedia("(pointer: coarse)").matches||(n.connection&&n.connection.saveData)||' +
+  '(n.deviceMemory!==undefined&&n.deviceMemory<4))){d.dataset.car="away";' +
+  'setTimeout(function(){if(d.dataset.road!=="3d")delete d.dataset.car},12000)}}catch(e){}';
+
 export default function Hero() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-title" data-beat="roadside">
+      {ARRIVES_FIRST ? <script dangerouslySetInnerHTML={{ __html: CAR_AWAY }} /> : null}
       <div className="hero-land" aria-hidden="true">
         <Plane pace={0.62} lean={10} className="ridge ridge-far">
           <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
@@ -52,6 +71,7 @@ export default function Hero() {
               {hero.how}
             </a>
           </div>
+          <SceneAsk label={dash.in3d} coming={dash.in3dComing} />
         </div>
 
         <NightVision stay={nightVision.stay} there={nightVision.there} />

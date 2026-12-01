@@ -97,6 +97,9 @@ function roadsideEye(aspect: number) {
 
 const lerpAngle = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** How far the ride's eye moves, in metres, between a wide screen and a tall one. */
+const RIDE_TALL = { forward: 0.5, up: 0.03 };
+
 export function shotAt(journey: number, arrival: number, aspect: number, anchors: CarAnchors = CAR_PLAN): Shot {
   const j = Math.max(0, journey);
   const wide = clamp(aspect, 0.4, 2.6);
@@ -205,9 +208,10 @@ export function shotAt(journey: number, arrival: number, aspect: number, anchors
 
   /* the eye: just behind the windscreen, looking down the bonnet */
   const pitchCar = shot.carPitch;
-  const rideEye = new Vector3(...anchors.rideEye);
-  rideEye.applyAxisAngle(new Vector3(1, 0, 0), pitchCar).add(shot.carPos);
   const tall = smooth(1.25, 0.62, wide);
+  /* a tall screen sees further up and down: the eye moves up to the windscreen, so the roof above it and the scuttle below stay out of the frame */
+  const rideEye = new Vector3(anchors.rideEye[0], anchors.rideEye[1] + RIDE_TALL.up * tall, anchors.rideEye[2] - RIDE_TALL.forward * tall);
+  rideEye.applyAxisAngle(new Vector3(1, 0, 0), pitchCar).add(shot.carPos);
   const rideFov = mix(50, 72, tall);
   /* in the silence the eye leaves the road a little and takes in more sky */
   const quiet = smooth(3.45, 3.7, j) * (1 - smooth(3.95, 4.2, j));

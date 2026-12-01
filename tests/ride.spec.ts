@@ -171,8 +171,19 @@ test("the Room can be sat in and left, and ends on the glass of water", async ({
   await nothingKept(page);
 });
 
-test("the drawn car is there first, and stays where 3D is not to be had", async ({ page }, info) => {
+test("the drawn car is in the page, and is what is seen wherever the scene is not", async ({ page }, info) => {
   await page.goto("/");
+  await expect(page.locator(".car-still")).toBeAttached();
+  if (info.project.name === "desktop") {
+    /*
+     * A computer is about to be given the scene, so the drawn car keeps off the road for the scene's car to arrive
+     * on. This machine has no graphics chip: the scene cannot keep up and steps down, and the drawn car comes back.
+     */
+    await expect(page.locator(".car-still")).toBeVisible({ timeout: 40_000 });
+    await expect(page.locator("html")).not.toHaveAttribute("data-car", "away");
+    return;
+  }
+  /* Reduced motion, a phone, and a browser without 3D: the drawing is there from the start, or as soon as the page has looked. */
   await expect(page.locator(".car-still")).toBeVisible();
   if (info.project.name === "no-3d") {
     /* No scene in three.js here: the page never says it has one, and the drawing stays. */
@@ -180,6 +191,30 @@ test("the drawn car is there first, and stays where 3D is not to be had", async 
     await expect(page.locator("html")).not.toHaveAttribute("data-scene", "3d");
     await expect(page.locator(".car-still")).toBeVisible();
   }
+});
+
+test("a phone keeps the drawing until the scene is asked for", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phones and tablets only");
+  const problems = watch(page);
+  await page.goto("/");
+  await page.waitForTimeout(3000);
+  await expect(page.locator("html")).not.toHaveAttribute("data-road", "3d");
+  await expect(page.locator(".car-still")).toBeVisible();
+  const ask = page.locator(".scene-ask button");
+  if (await ask.count()) {
+    await expect(ask).toHaveText("See the road in 3D");
+    await ask.click();
+    /* It comes, or this machine cannot draw it and the drawing stays. Either way the offer is not left hanging. */
+    await expect(ask).toHaveCount(0, { timeout: 40_000 });
+  }
+  expect(problems).toEqual([]);
+});
+
+test("a computer is not asked: it is given the scene, or the drawing", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one condition is enough");
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  await expect(page.locator(".scene-ask")).toHaveCount(0);
 });
 
 test("with scripts switched off the words, the car and the way to write are all there", async ({ browser }, info) => {

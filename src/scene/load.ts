@@ -18,8 +18,12 @@ import type { Car, CreateCarOptions, CreateSceneOptions, RideScene, Scheme } fro
  *   guard    the slow-frame guard (SceneStage): a device that cannot keep a
  *            decent rate is given the drawing back.
  *
- * A phone or a tablet, reduced motion, data-saver and a browser without
- * WebGL 2 keep the drawing whatever this says (SceneStage decides that).
+ *   rehearse `?phone` on the address treats the device as a phone, so the
+ *            offer a phone gets can be looked at on a computer.
+ *
+ * Reduced motion, data-saver and a browser without WebGL 2 keep the drawing
+ * whatever this says, and a phone or a tablet keeps it until the visitor asks
+ * for the scene (SceneStage decides all of that).
  *
  * NEXT_PUBLIC_SCENE_ALL=1 makes a look-at-everything build with the guard
  * off, for photographing the scene on a machine with no graphics chip. It is
@@ -27,12 +31,16 @@ import type { Car, CreateCarOptions, CreateSceneOptions, RideScene, Scheme } fro
  */
 const ALL = process.env.NEXT_PUBLIC_SCENE_ALL === "1";
 
-export const SCENE_PLAN: { from: number; schemes: Scheme[]; arrival: boolean; guard: boolean } = {
+export const SCENE_PLAN: { from: number; schemes: Scheme[]; arrival: boolean; guard: boolean; rehearse: boolean } = {
   from: 0,
   schemes: ["night", "daybreak"],
   arrival: true,
   guard: !ALL,
+  rehearse: ALL,
 };
+
+/** Is the car's arrival the first thing the scene shows? Then the drawn car keeps off the road until it has (Hero). */
+export const ARRIVES_FIRST = SCENE_PLAN.from === 0 && SCENE_PLAN.arrival;
 
 export interface SceneMakers {
   createRideScene(options: CreateSceneOptions, deps: { createCar(options: CreateCarOptions): Car }): RideScene;

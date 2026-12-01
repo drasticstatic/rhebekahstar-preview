@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { Quality, RideScene, SkyMapInput } from "@/scene/contract";
-import { SCENE_PLAN, loadScene } from "@/scene/load";
+import { ARRIVES_FIRST, SCENE_PLAN, loadScene } from "@/scene/load";
 import { adapt } from "@/stores/adapt";
 import { effects, lights, rainbow, scheme } from "@/stores/dash";
 import { stage } from "@/stores/stage";
@@ -17,11 +17,16 @@ import { breath, leanX, leanY } from "@/components/motion/shared";
  * and the breath say.
  *
  * It is a ladder with two rungs. Everyone starts on the drawn sky and the
- * drawn car, which need nothing. A device that can run the scene well gets
+ * drawn car, which need nothing. A computer that can run the scene well gets
  * it once the page is idle; it comes up over the drawing when its first frame
- * is ready, and steps back down if anything goes wrong. Reduced motion, a
- * small-memory device, data-saver and a browser without WebGL keep the
- * drawing.
+ * is ready, and steps back down if anything goes wrong. A phone or a tablet
+ * is offered the scene and gets it when the visitor asks (SceneAsk). Reduced
+ * motion, a small-memory device, data-saver and a browser without WebGL keep
+ * the drawing.
+ *
+ * Where the scene is on its way the drawn car is kept off the road
+ * (html[data-car="away"]), so the scene's car arrives on an empty one. The
+ * mark comes off whenever the scene is not coming, or has stepped down.
  *
  * The journey (DESIGN.md): each stretch of the page is one beat.
  *   0 the roadside   1 getting in   2 hour one   3 hour two   4 hour three
@@ -33,7 +38,8 @@ const BEATS = [".hero", ".get-in-stretch", ".ride-sec", ".scene-two", ".scene-th
 
 const ARRIVAL_MS = 7200;
 
-function canRun(): Quality | null {
+/** A quality to run at; "ask" for a device that waits to be asked; or nothing. */
+function canRun(): Quality | "ask" | null {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return null;
@@ -43,8 +49,9 @@ function canRun(): Quality | null {
   } catch {
     return null;
   }
-  /* Phones and tablets keep the drawing for now: the scene has not been timed on one yet. */
-  if (window.matchMedia("(pointer: coarse)").matches) return null;
+  /* Phones and tablets keep the drawing until the visitor asks: the scene has not been timed on one yet. */
+  if (window.matchMedia("(pointer: coarse)").matches) return "ask";
+  if (SCENE_PLAN.rehearse && new URLSearchParams(window.location.search).has("phone")) return "ask";
   return "mid";
 }
 
@@ -57,8 +64,13 @@ export default function SceneStage({ sky }: { sky: SkyMapInput }) {
   useEffect(() => {
     const el = canvas.current;
     if (!home || !el) return;
-    const quality = canRun();
-    if (!quality) return;
+    const able = canRun();
+    if (!able) {
+      mark("car", null);
+      return;
+    }
+    /* A phone runs the scene at its lightest. */
+    const quality: Quality = able === "ask" ? "low" : able;
 
     let scene: RideScene | null = null;
     let gone = false;
@@ -179,14 +191,17 @@ export default function SceneStage({ sky }: { sky: SkyMapInput }) {
       scene = null;
       shown = false;
       stage.setScene(null);
+      stage.setOffer("no");
       mark("scene", null);
+      mark("car", null);
       if (leaving) mark("road", null);
     };
     const lost = () => down();
 
     const start = async () => {
       const makers = await loadScene().catch(() => null);
-      if (!makers || gone) return;
+      if (gone) return;
+      if (!makers) return down();
       try {
         scene = makers.createRideScene(
           { canvas: el, quality, scheme: scheme.get(), lights: lights.get(), still: false, sky },
@@ -223,6 +238,7 @@ export default function SceneStage({ sky }: { sky: SkyMapInput }) {
       /* The page is told the road is there (which lays out the stretch for getting in), and the road is measured again.
          Whether the scene is the picture is decided frame by frame, from how far along the reader is. */
       mark("road", "3d");
+      stage.setOffer("no");
       measure();
       frame = requestAnimationFrame(loop);
     };
@@ -232,8 +248,20 @@ export default function SceneStage({ sky }: { sky: SkyMapInput }) {
     const soon = () => {
       timer = window.setTimeout(() => (idle ? idle(() => void start(), { timeout: 1500 }) : void start()), 600);
     };
-    if (document.readyState === "complete") soon();
-    else window.addEventListener("load", soon, { once: true });
+    if (able === "ask") {
+      /* The drawing stays, and the offer is made. Asked for, the scene is fetched at once. */
+      mark("car", null);
+      stage.setOffer("yes", () => {
+        stage.setOffer("coming");
+        if (ARRIVES_FIRST) mark("car", "away");
+        void start();
+      });
+    } else {
+      /* On a page reached from another of the site's pages, nothing has kept the drawn car off the road yet. */
+      if (ARRIVES_FIRST) mark("car", "away");
+      if (document.readyState === "complete") soon();
+      else window.addEventListener("load", soon, { once: true });
+    }
 
     return () => {
       gone = true;

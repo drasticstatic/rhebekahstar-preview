@@ -180,6 +180,25 @@ html[data-face="holding"] {
   opacity: 0.18;
 }
 
+/* The same four, for a device that starts in Daybreak (`firstScheme: "device"` in src/data/site.ts) before anyone has chosen. */
+@media (prefers-color-scheme: light) {
+  :root[data-first="device"]:not([data-scheme]) .holding-ridge {
+    background: color-mix(in oklab, var(--tone-mid) 56%, var(--tone-tint));
+  }
+
+  :root[data-first="device"]:not([data-scheme]) .holding-road {
+    background: linear-gradient(color-mix(in oklab, var(--tone-mid) 46%, var(--tone-tint)), color-mix(in oklab, var(--tone-mid) 62%, var(--tone-tint)));
+  }
+
+  :root[data-first="device"]:not([data-scheme]) .holding-road::before {
+    background: linear-gradient(color-mix(in oklab, var(--tone-mid) 64%, var(--tone-tint)), color-mix(in oklab, var(--tone-deep) 46%, var(--tone-mid)));
+  }
+
+  :root[data-first="device"]:not([data-scheme]) :is(.holding-stars, .holding-way) {
+    opacity: 0.18;
+  }
+}
+
 /* The two lamps, far down the road. */
 .holding-lamps {
   left: 62%;

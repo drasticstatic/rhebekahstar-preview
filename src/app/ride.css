@@ -37,6 +37,21 @@
   --car-glass: #0a0d16;
   --car-tyre: #020203;
   --car-disc: #2b313d;
+
+  /*
+   * What changes with the scheme besides colour. Each is set here for Night
+   * and again in both places Daybreak is chosen (by the visitor, and by a
+   * device that starts in it), so the two can never drift apart.
+   */
+  --glow-button: 0 0 2.75rem color-mix(in oklab, var(--accent) 34%, transparent);
+  --glow-phrase: 0 0 2.4rem color-mix(in oklab, var(--accent) 46%, transparent);
+  --glow-sign: 0 0 3rem color-mix(in oklab, var(--accent) 34%, transparent);
+  --door-blend: screen;
+  --door-glow: calc(0.5 + 0.2 * var(--breath, 0));
+  /* How much of the veil behind the words stays once the scene in three.js is the picture. */
+  --veil-3d: 0;
+  /* The line about eyes getting used to the dark is for the dark. */
+  --night-words: visible;
 }
 
 :root[data-scheme="daybreak"] {
@@ -52,6 +67,14 @@
   --car-glass: #2a3442;
   --car-tyre: #14171d;
   --car-disc: #d7dbe0;
+
+  --glow-button: none;
+  --glow-phrase: none;
+  --glow-sign: none;
+  --door-blend: normal;
+  --door-glow: 0.4;
+  --veil-3d: 0.85;
+  --night-words: hidden;
 }
 
 @media (prefers-color-scheme: light) {
@@ -67,6 +90,14 @@
     --car-glass: #2a3442;
     --car-tyre: #14171d;
     --car-disc: #d7dbe0;
+
+    --glow-button: none;
+    --glow-phrase: none;
+    --glow-sign: none;
+    --door-blend: normal;
+    --door-glow: 0.4;
+    --veil-3d: 0.85;
+    --night-words: hidden;
   }
 }
 
@@ -199,15 +230,13 @@ html[data-scene="3d"] .scene-stage {
   opacity: 1;
 }
 
-/* At night the scene composes its own dark for the words, so the veil steps back. */
+/*
+ * At night the scene composes its own dark for the words, so the veil steps back. At daybreak the words are dark,
+ * and the land they cross is not light: the veil stays, as morning mist on that side.
+ */
 html[data-scene="3d"] .ride-main::before {
-  opacity: 0;
+  opacity: var(--veil-3d);
   transition: opacity 1.6s ease;
-}
-
-/* At daybreak the words are dark, and the land they cross is not light: the veil stays, as morning mist on that side. */
-html[data-scene="3d"][data-scheme="daybreak"] .ride-main::before {
-  opacity: 0.85;
 }
 
 /* In the scene the camera lifts from the road to the sky through the lookout, so the words come once it has. */
@@ -476,7 +505,7 @@ html[data-face="ride"] .time-machine h2 {
   overflow: hidden;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 0 2.75rem color-mix(in oklab, var(--accent) 34%, transparent);
+  box-shadow: var(--glow-button);
 }
 
 .btn-main::after {
@@ -491,10 +520,6 @@ html[data-face="ride"] .time-machine h2 {
 
 .btn-main:hover::after {
   transform: translateX(120%);
-}
-
-:root[data-scheme="daybreak"] .btn-main {
-  box-shadow: none;
 }
 
 .btn-quiet {
@@ -626,6 +651,63 @@ html[data-face="ride"] :focus-visible {
   text-shadow: 0 0 0.4rem var(--ground), 0 0 0.9rem var(--ground), 0 0 1.4rem var(--ground);
 }
 
+/*
+ * Over the scene the smaller words may cross the land, and at night the lamps' light on the road, so they carry a
+ * little of the ground with them too: a dark of their own at night, a mist at daybreak.
+ */
+html[data-scene="3d"] .hero :is(.greeting, .lede, .hero-facts) {
+  text-shadow: 0 0 0.35rem var(--ground), 0 0 0.8rem var(--ground), 0 0 1.5rem var(--ground);
+}
+
+/*
+ * A wide screen that is not tall (a laptop, or a window that is not full height). The words draw together and the
+ * lede runs wider where there is room, so that they end above the road, where the lamps' light lies.
+ */
+@media (min-width: 64rem) and (max-height: 62rem) {
+  .hero {
+    padding-block-start: clamp(1.5rem, 5svh, 3rem);
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, min(7.6vw, 11.5svh), 8.5rem);
+  }
+
+  .greeting {
+    margin-bottom: 1rem;
+  }
+
+  .hero .lede {
+    margin-top: clamp(1rem, 2.6svh, 1.5rem);
+    max-width: clamp(31rem, 44vw, 39rem);
+  }
+
+  .hero-acts {
+    margin-top: clamp(1.25rem, 3svh, 2rem);
+  }
+}
+
+/* On a phone or a tablet: the offer of the scene in three.js, which is given only when asked for. */
+.scene-ask {
+  margin-top: 1.5rem;
+}
+
+.scene-ask button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  text-shadow: 0 0 0.4rem var(--ground), 0 0 0.9rem var(--ground);
+  cursor: pointer;
+}
+
+.scene-ask button:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
 /* Said by the page to someone who stays: the sky is giving more. */
 .night-vision {
   margin-top: auto;
@@ -635,6 +717,7 @@ html[data-face="ride"] :focus-visible {
   font-style: italic;
   font-size: 1.125rem;
   color: var(--ink-soft);
+  visibility: var(--night-words);
 }
 
 .night-vision span {
@@ -659,6 +742,17 @@ html[data-scene="3d"] :is(.hero-land, .car-drawn, .door-light, .ride-road) {
   opacity: 0;
   visibility: hidden;
   transition: opacity 1.2s ease, visibility 0s 1.2s;
+}
+
+/*
+ * While the scene is on its way the road stands empty, so that the scene's own car can arrive on it. The mark is
+ * put on before the first paint (components/hero/Hero.tsx) and taken off if the scene does not come, and then the
+ * drawn car does.
+ */
+html[data-car="away"] :is(.car-drawn, .door-light) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0s 0.8s;
 }
 
 .ridge {
@@ -713,6 +807,10 @@ html[data-scene="3d"] :is(.hero-land, .car-drawn, .door-light, .ride-road) {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.car-drawn {
+  transition: opacity 1.2s ease;
 }
 
 /* The drawn car. Night shows it by its edges; at daybreak it is silver in the morning. */
@@ -800,13 +898,8 @@ html[data-lights="full"] .car-still .car-lamp-beam {
   border-radius: 50%;
   transform: perspective(40rem) rotateX(64deg);
   transform-origin: 100% 100%;
-  opacity: calc(0.5 + 0.2 * var(--breath, 0));
-  mix-blend-mode: screen;
-}
-
-:root[data-scheme="daybreak"] .door-light {
-  mix-blend-mode: normal;
-  opacity: 0.4;
+  opacity: var(--door-glow);
+  mix-blend-mode: var(--door-blend);
 }
 
 html[data-lights="down"] .door-light {
@@ -959,7 +1052,7 @@ html[data-face="ride"] .hour h3 {
   font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.5rem);
   line-height: 1.12;
   color: var(--ink);
-  text-shadow: 0 0 2.4rem color-mix(in oklab, var(--accent) 46%, transparent);
+  text-shadow: var(--glow-phrase);
   max-width: 14em;
   text-wrap: balance;
 }
@@ -970,10 +1063,6 @@ html[data-face="ride"] .hour h3 {
 
 .light-phrase p::after {
   content: "\201D";
-}
-
-:root[data-scheme="daybreak"] .light-phrase {
-  text-shadow: none;
 }
 
 /* The long quiet stretch: a fermata, and the one word a score would write under it. */
@@ -1602,11 +1691,7 @@ html[data-scene="3d"] .ride-sec[data-live] {
   letter-spacing: -0.012em;
   max-width: 11em;
   text-wrap: balance;
-  text-shadow: 0 0 3rem color-mix(in oklab, var(--accent) 34%, transparent);
-}
-
-:root[data-scheme="daybreak"] .sign-off-line {
-  text-shadow: none;
+  text-shadow: var(--glow-sign);
 }
 
 /* The road line: down the side of the page, how far along the road the reader is. */
@@ -1736,6 +1821,16 @@ html[data-seen] .dashboard::before {
   flex: none;
 }
 
+/* The offer of the scene, on a phone or a tablet: marked out a little, so it is found; and at rest once asked. */
+.dash-btn[data-control="road"] {
+  border-color: var(--rule);
+}
+
+.dash-btn[data-control="road"]:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .dash-label {
   color: var(--ink-soft);
 }
@@ -1797,6 +1892,25 @@ html[data-seen] .dashboard::before {
   }
 
   .lamp-dots {
+    display: none;
+  }
+}
+
+/* With the offer of the scene on it the strip holds five things, so on a phone they draw together. */
+@media (max-width: 26rem) {
+  .dashboard-row:has([data-control="road"]) {
+    gap: 0;
+  }
+
+  .dashboard-row:has([data-control="road"]) .dash-btn {
+    gap: 0.35rem;
+    padding: 0 0.4rem;
+  }
+}
+
+/* On the narrowest screens there is no room for it here: the first screen makes the same offer in words. */
+@media (max-width: 22.4rem) {
+  .dash-btn[data-control="road"] {
     display: none;
   }
 }
