@@ -71,7 +71,7 @@ Two typefaces, Sorts Mill Goudy and Ysabeau Office, are fetched once when the si
 ```sh
 npm ci
 npm run lint
-npm run build:faces          # the holding page into out-holding/, the preview into out/
+npm run build:faces          # the holding page into out-holding/, the preview into out/ (and its links checked as served from a folder)
 python3 -I scripts/check-links.py out
 python3 -I scripts/check-links.py out-holding
 node scripts/tripwire.mjs out

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { glovebox, openPanel, panel } from "@/stores/dash";
 import type { PageLink } from "@/data/chrome";
+import { page } from "@/util/base";
 
 /**
  * The top bar: the name, the pages (the one being read is marked), the way
@@ -101,7 +102,7 @@ export default function TopBar({
               </Link>
             ))}
             <a
-              href={how.href}
+              href={page(how.href)}
               className="top-link top-how"
               aria-haspopup="dialog"
               onClick={(e) => {

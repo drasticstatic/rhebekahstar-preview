@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import ScrollJump from "@/components/chrome/ScrollJump";
 import { openPanel, panel, type PanelName } from "@/stores/dash";
+import { page } from "@/util/base";
 
 /**
  * A panel that opens over the page: how a ride is offered, the preview's
@@ -78,7 +79,7 @@ export function PanelLink({
 }) {
   return (
     <a
-      href={href}
+      href={page(href)}
       className={className}
       aria-haspopup="dialog"
       onClick={(e) => {

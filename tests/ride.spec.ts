@@ -111,6 +111,8 @@ test("the list of places opens with a key, finds a place by its letters, and goe
   const list = page.locator('dialog[data-panel="goto"]');
   await expect(list).toBeVisible();
   await expect(page.locator("dialog#glovebox")).toBeHidden();
+  /* The list starts on the page being read. Letters typed before it has the keyboard would go nowhere. */
+  await expect(page.locator(":focus")).toHaveText("The road");
   await page.keyboard.type("rul");
   await expect(page.locator(":focus")).toHaveText("Rules of the road");
   await page.keyboard.press("ArrowDown");

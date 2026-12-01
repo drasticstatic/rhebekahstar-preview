@@ -5,6 +5,12 @@
  *   out-holding/   the holding page (what src/data/site.ts asks for while `ready` is false)
  *   out/           the preview (the whole ride, under the ribbon)
  *
+ * Between the two, the preview is built once more the way its public address
+ * serves it, from a folder, and every link in that build is checked. A plain
+ * <a> that forgets the folder works on this computer and breaks there, and
+ * this is the only place that is caught before publishing. That build is
+ * then written over by the preview the tests use, served from the root.
+ *
  * Both folders are only ever written by a build and are never committed.
  * Run from the top of the repository:  npm run build:faces
  */
@@ -24,6 +30,15 @@ if (first.status !== 0) process.exit(first.status ?? 1);
 if (existsSync("out-holding")) rmSync("out-holding", { recursive: true });
 cpSync("out", "out-holding", { recursive: true });
 
-/* Then the preview, which stays in out/. */
-build({ NEXT_PUBLIC_PREVIEW: "1" });
-console.log("\nok    out-holding/ is the holding page; out/ is the preview.");
+/* The preview as its public address serves it: from a folder. Every link must carry the folder. */
+const FOLDER = "/served-from-a-folder";
+build({ NEXT_PUBLIC_PREVIEW: "1", NEXT_PUBLIC_BASE_PATH: FOLDER });
+const links = spawnSync("python3", ["-I", "scripts/check-links.py", "--base", FOLDER], { stdio: "inherit" });
+if (links.status !== 0) {
+  console.error("\nFAIL  served from a folder, the preview has a link that does not carry the folder (see above).");
+  process.exit(links.status ?? 1);
+}
+
+/* Then the preview served from the root, which stays in out/. */
+build({ NEXT_PUBLIC_PREVIEW: "1", NEXT_PUBLIC_BASE_PATH: "" });
+console.log("\nok    out-holding/ is the holding page; out/ is the preview. Served from a folder, its links hold too.");

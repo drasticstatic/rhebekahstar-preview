@@ -4,6 +4,7 @@ import Kept from "@/components/Kept";
 import { PanelLink } from "@/components/chrome/Panel";
 import { site } from "@/data/site";
 import { support } from "@/data/support";
+import { page } from "@/util/base";
 
 /** The id the window's title carries, so the panel is named by it. */
 export const supportTitleId = "support-title";
@@ -50,7 +51,7 @@ export default function SupportWindow() {
                       {way.action.label}
                     </PanelLink>
                   ) : (
-                    <a className="quiet-link" href={way.action.href}>
+                    <a className="quiet-link" href={page(way.action.href)}>
                       {way.action.label}
                     </a>
                   )
