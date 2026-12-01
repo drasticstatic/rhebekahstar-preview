@@ -12,12 +12,11 @@ let sky: Sky | null = null;
 let scene: RideScene | null = null;
 const sceneWaiting = new Set<() => void>();
 /*
- * On a phone or a tablet the scene is not started until it is asked for.
- * "yes": it may be asked for. "coming": it has been, and is on its way.
+ * Whether this device can show the scene in three.js at all, so the switch between 3D and 2D is worth offering.
+ * "yes": it can. "coming": it has been asked for and is being fetched. "no": it cannot, and no switch is shown.
  */
 export type SceneOffer = "no" | "yes" | "coming";
 let offer: SceneOffer = "no";
-let whenAsked: (() => void) | null = null;
 const offerWaiting = new Set<() => void>();
 const waiting = new Set<(sky: Sky | null) => void>();
 
@@ -35,10 +34,8 @@ export const stage = {
   get offer(): SceneOffer {
     return offer;
   },
-  /** Say whether the scene may be asked for. With "yes" comes what to do when it is. */
-  setOffer(next: SceneOffer, asked?: () => void) {
-    if (next === "yes") whenAsked = asked ?? null;
-    if (next === "no") whenAsked = null;
+  /** Say whether the scene can be shown here, or is on its way. */
+  setOffer(next: SceneOffer) {
     if (next === offer) return;
     offer = next;
     offerWaiting.forEach((w) => w());
@@ -47,12 +44,6 @@ export const stage = {
   onOffer(fn: () => void): () => void {
     offerWaiting.add(fn);
     return () => void offerWaiting.delete(fn);
-  },
-  /** The visitor asks for the scene. Asking twice does nothing more. */
-  askForScene() {
-    const go = whenAsked;
-    whenAsked = null;
-    go?.();
   },
   /** Be told when the scene comes up or steps down. Returns a function that stops listening. */
   onScene(fn: () => void): () => void {

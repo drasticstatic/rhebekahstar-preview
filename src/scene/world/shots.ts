@@ -90,7 +90,8 @@ function roadsideEye(aspect: number) {
      */
     eye: new Vector3(mix(-15.1, -10.3, tall), 1.75, mix(-3.0, 1.9, tall)),
     yaw: mix(87.8, 86, tall),
-    pitch: mix(8.5, 13, tall),
+    /* On a tall screen the words fill the upper half and the way in is at the foot, so the car is held between them. */
+    pitch: mix(8.5, 4, tall),
     fov: mix(56, 70, tall),
   };
 }

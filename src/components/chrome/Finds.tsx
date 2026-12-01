@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { finds } from "@/data/finds";
 import { audio } from "@/stores/audio";
-import { glovebox, nextLights, rainbow, scheme } from "@/stores/dash";
+import { chooseView, glovebox, nextLights, openGlovebox, openPanel, panel, rainbow, scheme, view } from "@/stores/dash";
 import { stage } from "@/stores/stage";
 
 type Switches = typeof finds;
@@ -38,10 +38,12 @@ export default function Finds({ switches }: { switches: Switches }) {
       if (e.metaKey || e.ctrlKey || e.altKey) {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
-          glovebox.set(true);
+          openPanel("goto");
         }
         return;
       }
+      /* While a panel is open the keys belong to it: the list of places listens for letters. The glovebox is not one of these, since its switches are the same keys. */
+      if (panel.get()) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
       code = [...code, k].slice(-KONAMI.length);
@@ -77,11 +79,14 @@ export default function Finds({ switches }: { switches: Switches }) {
       if (k === "l") nextLights();
       else if (k === "k") scheme.set(scheme.get() === "night" ? "daybreak" : "night");
       else if (k === "m") audio.toggle();
-      else if (k === "g") glovebox.set(!glovebox.get());
+      else if (k === "d") {
+        if (stage.offer !== "no") chooseView(view.get() === "3d" ? "2d" : "3d");
+      }
+      else if (k === "g") openGlovebox(!glovebox.get());
       else if (k === "h") router.push("/room/");
       else if (k === "/") {
         e.preventDefault();
-        glovebox.set(true);
+        openPanel("goto");
       }
     };
     window.addEventListener("keydown", key);

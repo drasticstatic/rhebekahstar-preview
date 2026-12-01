@@ -3,7 +3,7 @@
  *
  * Each earlier version is kept as it was and can still be opened from the
  * preview, so that anything in an older one that is missed can be found
- * again. The list shows on the preview only. The site at its own address
+ * again. The list shows on the preview only, in the panel its badge opens. The site at its own address
  * shows the newest version and nothing else.
  *
  * `path` is where a version lives under the preview's own address; the one
@@ -24,7 +24,7 @@ export interface Stop {
 
 export const lineage: {
   confirmed: boolean;
-  /** The words on the button in the preview's ribbon. */
+  /** The words on a link to the list. */
   button: string;
   title: string;
   lead: string;
@@ -62,6 +62,14 @@ export const lineage: {
       label: "The second pass",
       note: "New type and colour, more of what was said on the call, and places kept for Rhebe.",
       when: "29 November 2026",
+      path: "earlier/second-pass/",
+      open: true,
+    },
+    {
+      id: "third-pass",
+      label: "The third pass",
+      note: "A bar that stays at the top, the lookout on a page of its own, the scene on a phone, and a switch for the road.",
+      when: "1 December 2026",
       path: "",
       now: true,
       open: true,

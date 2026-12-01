@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import LocalTimes from "@/components/road/LocalTimes";
 import Kept from "@/components/Kept";
@@ -58,13 +58,14 @@ function Part({
   );
 }
 
-export function ThumbOut() {
+/** `inPanel`: the copy that opens over a page. It carries another id, since the lookout's page has both. */
+export function ThumbOut({ inPanel = false }: { inPanel?: boolean }) {
   const w = offering.write;
   const mail = w.address
     ? `mailto:${w.address}?subject=${encodeURIComponent(w.subject)}&body=${encodeURIComponent(w.body)}`
     : "";
   return (
-    <Part id="offering" heading={offering.heading}>
+    <Part id={inPanel ? "how-offering" : "offering"} heading={offering.heading}>
       <p className="lead">{offering.lead}</p>
       {/* A real order, so they are numbered. */}
       <ol className="steps">
@@ -307,7 +308,21 @@ export function SignOff() {
   return (
     <section className="sign-off" aria-label={signOff.label} data-beat="after">
       <div className="shell">
-        <p className="sign-off-line">{signOff.text}</p>
+        <p className="sign-off-line">
+          {signOff.lead}{" "}
+          <span className="sign-off-run">
+            {signOff.run.map((word, i) => (
+              <Fragment key={word}>
+                {i ? <wbr /> : null}
+                {word}
+              </Fragment>
+            ))}
+          </span>
+          {/* The eight-point star from the car's bonnet. */}
+          <svg className="sign-off-star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0l2.1 6.9L20.5 3.5l-3.4 6.4L24 12l-6.9 2.1 3.4 6.4-6.4-3.4L12 24l-2.1-6.9-6.4 3.4 3.4-6.4L0 12l6.9-2.1L3.5 3.5l6.4 3.4z" />
+          </svg>
+        </p>
       </div>
     </section>
   );

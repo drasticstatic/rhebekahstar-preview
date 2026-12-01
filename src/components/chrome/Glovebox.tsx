@@ -1,33 +1,45 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
+import ScrollJump from "@/components/chrome/ScrollJump";
 import type { dash } from "@/data/dash";
 import { audio } from "@/stores/audio";
-import { effects, glovebox, lights, rainbow, scheme, sound, type Lights, type Scheme } from "@/stores/dash";
+import { chooseView, effects, glovebox, lights, rainbow, scheme, sound, view, type Lights, type Scheme, type View } from "@/stores/dash";
+import { stage, type SceneOffer } from "@/stores/stage";
 
 type Words = typeof dash;
 
+const noOffer = (): SceneOffer => "no";
+
 /**
  * The glovebox: everything in one place, for anyone who would rather have it
- * all at once. It opens with full beam or from the dashboard, and closes with
+ * all at once. It opens from the dashboard or the first screen, and closes with
  * its own button, a click outside it, or Escape. It is a real dialog, so the
  * keyboard stays inside it while it is open.
  */
-export default function Glovebox({ words, facts, absent = [] }: { words: Words; facts: string[]; absent?: string[] }) {
+export default function Glovebox({
+  words,
+  facts,
+  places,
+  jump,
+}: {
+  words: Words;
+  facts: string[];
+  /** Every place there is to go: the pages, and the parts of them. */
+  places: { href: string; label: string }[];
+  jump: { bottom: string; top: string };
+}) {
   const open = glovebox.use();
   const worn = scheme.use();
   const lamps = lights.use();
   const on = sound.use();
   const fx = effects.use();
   const warriors = rainbow.use();
+  const road = view.use();
+  const offer = useSyncExternalStore(stage.onOffer, () => stage.offer, noOffer);
   const box = useRef<HTMLDialogElement>(null);
   const g = words.glovebox;
-
-  /* Full beam opens it. */
-  useEffect(() => {
-    if (lamps === "full") glovebox.set(true);
-  }, [lamps]);
 
   useEffect(() => {
     const el = box.current;
@@ -36,21 +48,6 @@ export default function Glovebox({ words, facts, absent = [] }: { words: Words; 
     if (!open && el.open) el.close();
   }, [open]);
 
-  /* Parts that are not on the page (a prayer switched off, an about with nothing in it) are left out of the list. */
-  const all: [string, string][] = [
-    ["/#top", words.nav.road],
-    ["/#ride", words.nav.ride],
-    ["/#lookout", words.nav.lookout],
-    ["/#offering", words.nav.offering],
-    ["/#rules", words.nav.rules],
-    ["/#drives", words.nav.drives],
-    ["/#after", words.nav.after],
-    ["/#circles", words.nav.circles],
-    ["/#prayer", words.nav.prayer],
-    ["/#about", words.nav.about],
-    ["/room/", words.nav.room],
-  ];
-  const jump = all.filter(([href]) => !absent.includes(href));
 
   return (
     <dialog
@@ -75,15 +72,6 @@ export default function Glovebox({ words, facts, absent = [] }: { words: Words; 
         </div>
 
         <div className="glovebox-cols">
-          <section aria-labelledby="gb-facts">
-            <h3 id="gb-facts">{g.facts}</h3>
-            <ul className="gb-facts">
-              {facts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </section>
-
           <section aria-labelledby="gb-switches">
             <h3 id="gb-switches">{g.switches}</h3>
             <Choice<Scheme>
@@ -105,6 +93,17 @@ export default function Glovebox({ words, facts, absent = [] }: { words: Words; 
                 ["full", words.lights.full],
               ]}
             />
+            {offer !== "no" ? (
+              <Choice<View>
+                legend={words.road.label}
+                value={road}
+                onChange={(v) => chooseView(v)}
+                options={[
+                  ["3d", words.road.in3d],
+                  ["2d", words.road.in2d],
+                ]}
+              />
+            ) : null}
             <Toggle label={words.sound.label} on={on} onChange={() => audio.toggle()} />
             <Toggle label={g.motion} on={fx.motion} onChange={(v) => effects.update((e) => ({ ...e, motion: v }))} />
             <Toggle label={g.trail} on={fx.trail} onChange={(v) => effects.update((e) => ({ ...e, trail: v }))} />
@@ -112,30 +111,44 @@ export default function Glovebox({ words, facts, absent = [] }: { words: Words; 
             <Toggle label={g.rainbow} hint={g.rainbowHint} on={warriors} onChange={(v) => rainbow.set(v)} />
           </section>
 
+          <section aria-labelledby="gb-facts">
+            <h3 id="gb-facts">{g.facts}</h3>
+            <ul className="gb-facts">
+              {facts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </section>
+
           <section aria-labelledby="gb-jump">
             <h3 id="gb-jump">{g.jump}</h3>
             <ul className="gb-jump">
-              {jump.map(([href, label]) => (
-                <li key={href}>
-                  <Link href={href} onClick={() => glovebox.set(false)}>
-                    {label}
+              {places.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} onClick={() => glovebox.set(false)}>
+                    {p.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <h3>{g.keys}</h3>
-            <dl className="gb-keys">
-              {g.keyList.map((k) => (
-                <div key={k.key}>
-                  <dt>
-                    <kbd>{k.key}</kbd>
-                  </dt>
-                  <dd>{k.does}</dd>
-                </div>
-              ))}
-            </dl>
           </section>
         </div>
+
+        {/* The keys run across the panel. A phone or a tablet has no keys to press, so it is not shown them. */}
+        <section className="gb-keys-row" aria-labelledby="gb-keys">
+          <h3 id="gb-keys">{g.keys}</h3>
+          <dl className="gb-keys">
+            {g.keyList.map((k) => (
+              <div key={k.key}>
+                <dt>
+                  <kbd>{k.key}</kbd>
+                </dt>
+                <dd>{k.does}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <ScrollJump labels={jump} />
       </div>
     </dialog>
   );

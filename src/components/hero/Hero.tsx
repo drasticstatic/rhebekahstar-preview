@@ -2,11 +2,13 @@ import Plane from "@/components/motion/Plane";
 import CarStill from "@/components/hero/CarStill";
 import HeroStage from "@/components/hero/HeroStage";
 import GetIn from "@/components/hero/GetIn";
+import OpenGlovebox from "@/components/hero/OpenGlovebox";
 import NightVision from "@/components/hero/NightVision";
-import SceneAsk from "@/components/scene/SceneAsk";
 import { ARRIVES_FIRST } from "@/scene/load";
 import { hero, nightVision } from "@/data/session";
 import { dash } from "@/data/dash";
+import { chrome } from "@/data/chrome";
+import { PanelLink } from "@/components/chrome/Panel";
 import { finds } from "@/data/finds";
 
 /**
@@ -32,7 +34,7 @@ import { finds } from "@/data/finds";
  */
 const CAR_AWAY =
   'try{var d=document.documentElement,n=navigator;if(!(matchMedia("(prefers-reduced-motion: reduce)").matches||' +
-  'matchMedia("(pointer: coarse)").matches||(n.connection&&n.connection.saveData)||' +
+  '(n.connection&&n.connection.saveData)||' +
   '(n.deviceMemory!==undefined&&n.deviceMemory<4))){d.dataset.car="away";' +
   'setTimeout(function(){if(d.dataset.road!=="3d")delete d.dataset.car},12000)}}catch(e){}';
 
@@ -67,11 +69,12 @@ export default function Hero() {
           <p className="hero-facts instr">{hero.facts}</p>
           <div className="hero-acts">
             <GetIn label={hero.getIn} />
-            <a href="#offering" className="quiet-link">
+            <PanelLink name="how" href={chrome.how.href} className="quiet-link">
               {hero.how}
-            </a>
+            </PanelLink>
+            {/* Set the ride before it starts. */}
+            <OpenGlovebox label={dash.glovebox.set} hint={dash.glovebox.setHint} />
           </div>
-          <SceneAsk label={dash.in3d} coming={dash.in3dComing} />
         </div>
 
         <NightVision stay={nightVision.stay} there={nightVision.there} />

@@ -12,9 +12,15 @@ export const phrases: { key: "breathe" | "gems" | "intention"; text: string; con
   { key: "intention", text: "Expectations are left behind, and all there is is your own intention.", confirmed: false },
 ];
 
-/* The line Rhebe signs off with. The order of the words was not clear on the call, so it waits for Rhebe. */
-export const signOff: { text: string; label: string; confirmed: boolean } = {
-  text: "Much love, magic, music, blessings to you.",
+/*
+ * The line Rhebe signs off with, in Rhebe's own words and spelling, as written on 1 December 2026. The second part
+ * is one run of words with no spaces; it is kept in pieces only so a narrow screen may break it between them.
+ * Rhebe wrote small pictures after it, the last an eight-point star: the site ends the line with its own star.
+ * As the site's sign-off it waits for Rhebe's yes.
+ */
+export const signOff: { lead: string; run: string[]; label: string; confirmed: boolean } = {
+  lead: "Sending you",
+  run: ["Much", "Music", "Magick", "LOVE", "Blessings"],
   label: "Rhebe's sign-off",
   confirmed: false,
 };

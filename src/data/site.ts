@@ -14,6 +14,8 @@
  *   openings.ts the coming week's spaces (empty until Rhebe posts them)
  *   finds.ts    the small hidden things, one switch each
  *   dash.ts     the words on the dashboard and in the glovebox
+ *   chrome.ts   the words on the top bar, in the panels and at the foot of a page
+ *   support.ts  the support window: the ways of giving Rhebe named
  *   work.ts     the list of work (empty until someone fills it)
  *   gallery.ts  the list of pictures (empty until someone fills it)
  *
@@ -227,8 +229,8 @@ export const site: Site = {
     back: "Back to the road",
   },
 
-  /* The one line at the foot of every page once the site is ready. (The holding page says it in its own words.) */
-  footer: "This place was set up as a gift. The person it is for decides what stays.",
+  /* A line at the foot of every page of the ride, if one is wanted. Empty: there is none. (The holding page has its own words.) */
+  footer: "",
 
   /*
    * The small words on buttons and for screen readers. They rarely need changing.

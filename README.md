@@ -49,6 +49,7 @@ To change what the site says, change the words between the quote marks in `src/d
 | `sky.ts` | the stars, their figures and the note for each |
 | `room.ts`, `voice.ts` | the Room, the quoted phrases, the note the site is tuned to |
 | `circles.ts`, `openings.ts`, `finds.ts`, `dash.ts` | the groups, the coming week's spaces, the small hidden things, the dashboard's words |
+| `chrome.ts`, `support.ts` | the top bar, the panels that open over a page, the foot of a page, and the support window |
 | `prayer.ts`, `about.ts` | a prayer, and the places kept for Rhebe's own words and pictures |
 | `reo.ts` | the few everyday words of te reo Māori the site uses, and where each was checked |
 | `lineage.ts` | the earlier versions of the site that are kept |

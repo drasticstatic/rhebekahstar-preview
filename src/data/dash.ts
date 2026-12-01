@@ -1,6 +1,6 @@
 /*
  * The words on the dashboard (the strip along the bottom of the page) and in
- * the glovebox (the panel that opens on full beam).
+ * the glovebox (the panel with every switch in it).
  */
 export const dash: {
   label: string;
@@ -17,6 +17,9 @@ export const dash: {
   clock: string;
   glovebox: {
     open: string;
+    /** On the first screen, beside "Get in". */
+    set: string;
+    setHint: string;
     close: string;
     title: string;
     lead: string;
@@ -44,11 +47,8 @@ export const dash: {
     about: string;
     room: string;
   };
-  /** On a phone or a tablet: the offer of the scene in 3D, and what it says while the scene is fetched. */
-  in3d: string;
-  in3dComing: string;
-  /** The same offer on the dashboard, where there is room for a word. */
-  in3dShort: string;
+  /** The road: the scene in three.js with its movement (3D), or the drawing, which keeps still (2D). */
+  road: { label: string; in3d: string; in2d: string; hint3d: string; hint2d: string; coming: string };
   skyLabel: string;
   carLabel: string;
   carStill: string;
@@ -65,16 +65,18 @@ export const dash: {
     full: "Full beam",
     downHint: "Quiet the mind: the sky and the words, and nothing else moving but the breath.",
     dippedHint: "The ride as it is.",
-    fullHint: "Everything at once, and the glovebox open.",
+    fullHint: "Everything at once.",
   },
   sound: { label: "Sound", on: "On", off: "Off" },
   clock: "{day}, {time} in New Zealand",
 
   glovebox: {
     open: "Open the glovebox",
+    set: "Set the ride",
+    setHint: "Open the glovebox: the sky, the lights, the sound, the road and Rainbow Warriors.",
     close: "Close the glovebox",
     title: "The glovebox",
-    lead: "Everything in one place.",
+    lead: "Set the ride before you get in, and bring an intention with you. It is yours, and need not be shared.",
     facts: "The short version",
     switches: "Switches",
     motion: "Depth and movement",
@@ -88,6 +90,7 @@ export const dash: {
       { key: "L", does: "lights: down, dipped, full beam" },
       { key: "K", does: "sky: night or daybreak" },
       { key: "M", does: "sound on or off" },
+      { key: "D", does: "the road: 3D or 2D" },
       { key: "G", does: "the glovebox" },
       { key: "H", does: "the Room, where the hold is" },
       { key: "/", does: "go to a part of the page" },
@@ -108,9 +111,14 @@ export const dash: {
     room: "The Room",
   },
 
-  in3d: "See the road in 3D",
-  in3dComing: "The road is on its way",
-  in3dShort: "3D",
+  road: {
+    label: "Road",
+    in3d: "3D",
+    in2d: "2D",
+    hint3d: "The road in three dimensions, with the car driving up. Press for the drawn road, which keeps still.",
+    hint2d: "The drawn road, which keeps still. Press for the road in three dimensions.",
+    coming: "The road is on its way",
+  },
   skyLabel: "A night sky with the Milky Way, Scorpius, Sagittarius, Orion and Sirius.",
   carLabel: "A long silver car at rest on the road, its rear door open and warm light coming out. Drag to look round it on full beam.",
   carStill: "A long silver car at rest on a night road, its rear door open and warm light spilling onto the road.",

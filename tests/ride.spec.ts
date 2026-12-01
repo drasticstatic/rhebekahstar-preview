@@ -26,10 +26,12 @@ async function nothingKept(page: Page) {
 }
 
 test("the road opens, top to bottom, with no error and no request to anywhere else", async ({ page }) => {
+  /* The whole road is walked with the scene running. On a machine with no graphics chip that takes a while. */
+  test.slow();
   const problems = watch(page);
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText("There's room in the car.");
-  await expect(page.locator(".preview-ribbon")).toContainText("A preview.");
+  await expect(page.locator(".preview-badge")).toHaveText("Preview");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en-NZ");
 
@@ -38,21 +40,124 @@ test("the road opens, top to bottom, with no error and no request to anywhere el
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
     await page.waitForTimeout(60);
   }
+  await expect(page.locator(".roads-end")).toContainText("The road goes on from here.");
+  await expect(page.locator(".sign-off-line")).toContainText("MuchMusicMagickLOVEBlessings");
+  expect(problems).toEqual([]);
+  await nothingKept(page);
+});
+
+test("the lookout's page opens, top to bottom, with the programme under the sky", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("/lookout/");
+  await expect(page.locator("h1")).toHaveText("The lookout");
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 700) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(60);
+  }
+  await expect(page.locator("#rules")).toContainText("Three hours.");
   await expect(page.locator("#circles")).toContainText("Missionaries of Magic");
   expect(problems).toEqual([]);
   await nothingKept(page);
 });
 
-test("every link to a part of the page has a part to go to", async ({ page }) => {
+test("every link to a part of a page has a part to go to", async ({ page }) => {
+  /* Links to a part of another page are checked by scripts/check-links.py, which reads every page at once. */
+  for (const path of ["/", "/lookout/", "/room/"]) {
+    await page.goto(path);
+    const missing = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))
+        .map((a) => new URL(a.href, location.href))
+        .filter((url) => url.origin === location.origin && url.pathname === location.pathname && url.hash.length > 1)
+        .map((url) => url.hash.slice(1))
+        .filter((id) => !document.getElementById(id)),
+    );
+    expect(missing, path).toEqual([]);
+  }
+});
+
+test("the top bar marks the page being read", async ({ page }) => {
+  for (const [path, name] of [
+    ["/", "The road"],
+    ["/lookout/", "The lookout"],
+    ["/room/", "The Room"],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.top-link[aria-current="page"]')).toHaveText(name);
+    await expect(page.locator(".top-bar")).toHaveCSS("position", "fixed");
+  }
+});
+
+test("how a ride is offered opens over the page, and closes again", async ({ page }) => {
+  const problems = watch(page);
   await page.goto("/");
-  const missing = await page.evaluate(() =>
-    Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))
-      .map((a) => a.getAttribute("href") ?? "")
-      .filter((href) => href.includes("#"))
-      .map((href) => href.slice(href.indexOf("#") + 1))
-      .filter((id) => id && !document.getElementById(id)),
-  );
-  expect(missing).toEqual([]);
+  const how = page.locator('dialog[data-panel="how"]');
+  await expect(how).toBeHidden();
+  await page.locator(".hero-acts").getByRole("link", { name: "How a ride is offered" }).click();
+  await expect(how).toBeVisible();
+  await expect(how.locator("h2")).toHaveText("Thumb out");
+  await expect(how.locator("ol.steps li")).toHaveCount(4);
+  await expect(page.locator("html")).toHaveAttribute("data-modal", "how");
+  await page.keyboard.press("Escape");
+  await expect(how).toBeHidden();
+  await expect(page.locator("html")).not.toHaveAttribute("data-modal", "how");
+  expect(problems).toEqual([]);
+});
+
+test("the list of places opens with a key, finds a place by its letters, and goes there", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("h1").click();
+  await page.keyboard.press("/");
+  const list = page.locator('dialog[data-panel="goto"]');
+  await expect(list).toBeVisible();
+  await expect(page.locator("dialog#glovebox")).toBeHidden();
+  await page.keyboard.type("rul");
+  await expect(page.locator(":focus")).toHaveText("Rules of the road");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(":focus")).toHaveText("When Rhebe drives");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/lookout\/#drives$/);
+  await expect(list).toBeHidden();
+});
+
+test("the support window opens from the foot of the page and takes nothing", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("/room/");
+  await page.locator(".ride-foot").getByRole("button", { name: "Support" }).click();
+  const box = page.locator('dialog[data-panel="support"]');
+  await expect(box).toBeVisible();
+  await expect(box).toContainText("Nothing on this site takes a payment.");
+  await expect(box).toContainText("there is nothing to send to");
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  expect(problems).toEqual([]);
+  await nothingKept(page);
+});
+
+test("a long panel has a button that jumps to its end and back to its top", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 460 });
+  await page.goto("/lookout/");
+  await page.locator(".top-menu, .top-how").locator("visible=true").first().click();
+  const open = page.locator("dialog.panel[open]");
+  await expect(open).toBeVisible();
+  const jump = open.locator(".jump-button");
+  await expect(jump).toHaveAttribute("aria-label", "Jump to the bottom");
+  await jump.click();
+  await expect(jump).toHaveAttribute("aria-label", "Back to the top");
+  expect(await open.evaluate((el) => el.scrollTop)).toBeGreaterThan(40);
+});
+
+test("on the road the bar draws back to a mirror that says where the reader is", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one condition is enough");
+  await page.goto("/");
+  const mirror = page.locator(".mirror");
+  await expect(mirror).not.toHaveAttribute("data-on", "");
+  await page.evaluate(() => document.querySelector(".scene-two")!.scrollIntoView({ behavior: "instant", block: "start" }));
+  await expect(mirror).toHaveAttribute("data-on", "");
+  await expect(mirror).toContainText("Hour two");
+  await expect(page.locator(".top-bar")).toHaveAttribute("data-riding", "");
+  await mirror.click();
+  await expect(page.locator('dialog[data-panel="goto"]')).toBeVisible();
 });
 
 test("the dashboard changes the sky, the lights and the sound, and keeps nothing", async ({ page }) => {
@@ -65,11 +170,9 @@ test("the dashboard changes the sky, the lights and the sound, and keeps nothing
   await page.locator('[data-control="sky"]').click();
   await expect(html).toHaveAttribute("data-scheme", "night");
 
-  /* Dipped, then full beam, which opens the glovebox. */
+  /* Dipped, then full beam. The lights do not open the glovebox: it would be in the way of what they light. */
   await page.locator('[data-control="lights"]').click();
   await expect(html).toHaveAttribute("data-lights", "full");
-  await expect(page.locator("dialog#glovebox")).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(page.locator("dialog#glovebox")).toBeHidden();
   await page.locator('[data-control="lights"]').click();
   await expect(html).toHaveAttribute("data-lights", "down");
@@ -106,7 +209,7 @@ test("the glovebox opens with a key, holds the keyboard, and closes with Escape"
 });
 
 test("the lookout tells a figure's note when it is chosen", async ({ page }) => {
-  await page.goto("/#lookout");
+  await page.goto("/lookout/");
   await page.locator("#lookout").getByRole("button", { name: "Scorpius" }).click();
   await expect(page.locator("#lookout .field-note")).toContainText("Antares");
   await page.locator("#lookout").getByRole("button", { name: "The Hitchhiker" }).click();
@@ -137,19 +240,23 @@ test("with motion the three hours are held in place as the page moves", async ({
 
 test("the time machine lists every version, and says which one this is", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Earlier versions" }).click();
-  const box = page.locator("dialog.time-machine");
+  await page.locator(".preview-badge").click();
+  const box = page.locator('dialog[data-panel="preview"]');
   await expect(box).toBeVisible();
+  await expect(box).toContainText("A preview.");
+  await expect(box).toContainText("Rhebe decides what stays.");
   await expect(box.locator("li[data-now]")).toContainText("You are here");
   await expect(box.getByRole("link", { name: "The first ride" })).toHaveAttribute("href", /earlier\/first-ride\/$/);
   await expect(box.getByRole("link", { name: "The first draft" })).toHaveAttribute("href", /earlier\/first-draft\/$/);
+  await expect(box.getByRole("link", { name: "The second pass" })).toHaveAttribute("href", /earlier\/second-pass\/$/);
+  await expect(box.locator("li[data-now]")).toContainText("The third pass");
   await page.keyboard.press("Escape");
   await expect(box).toBeHidden();
 });
 
 test("no page scrolls sideways at 320 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const path of ["/", "/room/"]) {
+  for (const path of ["/", "/lookout/", "/room/"]) {
     await page.goto(path);
     await page.waitForTimeout(400);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -179,11 +286,17 @@ test("the drawn car is in the page, and is what is seen wherever the scene is no
      * A computer is about to be given the scene, so the drawn car keeps off the road for the scene's car to arrive
      * on. This machine has no graphics chip: the scene cannot keep up and steps down, and the drawn car comes back.
      */
-    await expect(page.locator(".car-still")).toBeVisible({ timeout: 40_000 });
+    await expect(page.locator(".car-still")).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("html")).not.toHaveAttribute("data-car", "away");
     return;
   }
-  /* Reduced motion, a phone, and a browser without 3D: the drawing is there from the start, or as soon as the page has looked. */
+  if (info.project.name === "phone") {
+    /* A phone is given the scene as a computer is, at its lightest. Here it cannot keep up either, and the drawing comes back. */
+    await expect(page.locator(".car-still")).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("html")).not.toHaveAttribute("data-car", "away");
+    return;
+  }
+  /* Reduced motion and a browser without 3D: the drawing is there from the start, or as soon as the page has looked. */
   await expect(page.locator(".car-still")).toBeVisible();
   if (info.project.name === "no-3d") {
     /* No scene in three.js here: the page never says it has one, and the drawing stays. */
@@ -193,28 +306,41 @@ test("the drawn car is in the page, and is what is seen wherever the scene is no
   }
 });
 
-test("a phone keeps the drawing until the scene is asked for", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "phones and tablets only");
+test("the road has a switch, 3D or 2D, wherever the scene can run", async ({ page }, info) => {
   const problems = watch(page);
   await page.goto("/");
-  await page.waitForTimeout(3000);
-  await expect(page.locator("html")).not.toHaveAttribute("data-road", "3d");
-  await expect(page.locator(".car-still")).toBeVisible();
-  const ask = page.locator(".scene-ask button");
-  if (await ask.count()) {
-    await expect(ask).toHaveText("See the road in 3D");
-    await ask.click();
-    /* It comes, or this machine cannot draw it and the drawing stays. Either way the offer is not left hanging. */
-    await expect(ask).toHaveCount(0, { timeout: 40_000 });
+  const html = page.locator("html");
+  const road = page.locator('[data-control="road"]');
+  if (info.project.name === "no-3d") {
+    /* A browser that cannot draw the scene is not offered a switch for it. */
+    await page.waitForTimeout(1500);
+    await expect(road).toHaveCount(0);
+    return;
   }
+  await expect(road).toBeVisible();
+  if (info.project.name === "reduced") {
+    /* Someone who has asked their device for less movement starts on the drawing, and may still ask for the scene. */
+    await expect(html).toHaveAttribute("data-view", "2d");
+    await expect(road).toContainText("2D");
+    await expect(page.locator(".car-still")).toBeVisible();
+    return;
+  }
+  /* A computer and a phone are given the scene. Choosing 2D brings the drawing back at once, car and all. */
+  await expect(road).toContainText("3D");
+  await road.click();
+  await expect(html).toHaveAttribute("data-view", "2d");
+  await expect(road).toContainText("2D");
+  await expect(html).not.toHaveAttribute("data-scene", "3d");
+  await expect(html).not.toHaveAttribute("data-road", "3d");
+  await expect(page.locator(".car-still")).toBeVisible();
+  /* The same switch is on the D key. */
+  await page.locator("h1").click();
+  await page.keyboard.press("d");
+  await expect(html).not.toHaveAttribute("data-view", "2d");
+  await page.keyboard.press("d");
+  await expect(html).toHaveAttribute("data-view", "2d");
   expect(problems).toEqual([]);
-});
-
-test("a computer is not asked: it is given the scene, or the drawing", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "one condition is enough");
-  await page.goto("/");
-  await page.waitForTimeout(1500);
-  await expect(page.locator(".scene-ask")).toHaveCount(0);
+  await nothingKept(page);
 });
 
 test("with scripts switched off the words, the car and the way to write are all there", async ({ browser }, info) => {
@@ -224,8 +350,14 @@ test("with scripts switched off the words, the car and the way to write are all 
   await page.goto(`${RIDE}/`);
   await expect(page.locator("h1")).toHaveText("There's room in the car.");
   await expect(page.locator(".car-still")).toBeVisible();
-  await expect(page.locator("ol.steps li")).toHaveCount(4);
-  await expect(page.locator("#rules")).toContainText("Three hours.");
   await expect(page.locator(".fading").first()).toBeVisible();
+  /* The way to how a ride is offered is a plain link to the lookout's page, where the words stand in the open. */
+  const how = page.locator(".hero-acts").getByRole("link", { name: "How a ride is offered" });
+  await expect(how).toHaveAttribute("href", /\/lookout\/#offering$/);
+  await how.click();
+  await expect(page.locator("h1")).toHaveText("The lookout");
+  await expect(page.locator("#offering ol.steps li")).toHaveCount(4);
+  await expect(page.locator("#offering ol.steps li").first()).toBeVisible();
+  await expect(page.locator("#rules")).toContainText("Three hours.");
   await context.close();
 });

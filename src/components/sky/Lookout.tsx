@@ -29,6 +29,7 @@ export default function Lookout({
   choose,
   lights,
   hitchhiker,
+  first = false,
 }: {
   heading: string;
   lead: string;
@@ -36,6 +37,8 @@ export default function Lookout({
   choose: string;
   lights: Light[];
   hitchhiker: boolean;
+  /** Is this the first thing on its page? Then its heading is the page's own. */
+  first?: boolean;
 }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const section = useRef<HTMLElement>(null);
@@ -81,10 +84,10 @@ export default function Lookout({
   };
 
   return (
-    <section id="lookout" ref={section} className="lookout" aria-labelledby="lookout-h" data-beat="lookout">
+    <section id="lookout" ref={section} className={first ? "lookout lookout-first" : "lookout"} aria-labelledby="lookout-h" data-beat="lookout">
       <div className="shell">
         <div className="col">
-          <h2 id="lookout-h">{heading}</h2>
+          {first ? <h1 id="lookout-h">{heading}</h1> : <h2 id="lookout-h">{heading}</h2>}
           <p className="lead">{lead}</p>
           <p className="aside">{imagined}</p>
 

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Box, Lightbulb, Moon, PanelBottomOpen, Sunrise, Volume2, VolumeX } from "lucide-react";
+import { Box, Lightbulb, Moon, PanelBottomOpen, Square, Sunrise, Volume2, VolumeX } from "lucide-react";
 import type { dash } from "@/data/dash";
 import { audio } from "@/stores/audio";
-import { glovebox, lights, nextLights, scheme, sound } from "@/stores/dash";
+import { chooseView, glovebox, lights, nextLights, openGlovebox, scheme, sound, view } from "@/stores/dash";
 import { stage, type SceneOffer } from "@/stores/stage";
 
 type Words = typeof dash;
@@ -14,9 +14,8 @@ type Words = typeof dash;
  * is: the sky (the scheme), the lights (the car's lamps, and how much is going
  * on), and sound. Then the hour where Rhebe is, and the glovebox.
  *
- * On a phone or a tablet that could show the scene in three.js there is a
- * fourth, for as long as the offer stands: it asks for the scene (SceneAsk
- * makes the same offer in words on the first screen).
+ * On a device that can show the scene in three.js there is a fourth: the
+ * road, 3D or 2D. Someone who would rather the page kept still chooses 2D.
  */
 const noOffer = (): SceneOffer => "no";
 
@@ -25,6 +24,7 @@ export default function Dashboard({ words, zone }: { words: Words; zone: string 
   const lamps = lights.use();
   const on = sound.use();
   const open = glovebox.use();
+  const road = view.use();
   const offer = useSyncExternalStore(stage.onOffer, () => stage.offer, noOffer);
   const clock = useClock(zone, words.clock);
 
@@ -67,14 +67,14 @@ export default function Dashboard({ words, zone }: { words: Words; zone: string 
           <button
             type="button"
             className="dash-btn"
-            onClick={() => stage.askForScene()}
-            disabled={offer === "coming"}
-            aria-label={offer === "coming" ? words.in3dComing : words.in3d}
-            title={offer === "coming" ? words.in3dComing : words.in3d}
+            onClick={() => chooseView(road === "3d" ? "2d" : "3d")}
+            title={offer === "coming" ? words.road.coming : road === "3d" ? words.road.hint3d : words.road.hint2d}
             data-control="road"
+            data-coming={offer === "coming" ? "" : undefined}
           >
-            <Box aria-hidden="true" />
-            <span className="dash-value">{words.in3dShort}</span>
+            {road === "3d" ? <Box aria-hidden="true" /> : <Square aria-hidden="true" />}
+            <span className="dash-label">{words.road.label}</span>
+            <span className="dash-value">{road === "3d" ? words.road.in3d : words.road.in2d}</span>
           </button>
         ) : null}
 
@@ -85,7 +85,7 @@ export default function Dashboard({ words, zone }: { words: Words; zone: string 
         <button
           type="button"
           className="dash-btn dash-glovebox"
-          onClick={() => glovebox.set(!open)}
+          onClick={() => openGlovebox(!open)}
           aria-expanded={open}
           aria-controls="glovebox"
           data-control="glovebox"
