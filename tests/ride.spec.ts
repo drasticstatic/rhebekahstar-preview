@@ -63,7 +63,7 @@ test("the lookout's page opens, top to bottom, with the programme under the sky"
 
 test("every link to a part of a page has a part to go to", async ({ page }) => {
   /* Links to a part of another page are checked by scripts/check-links.py, which reads every page at once. */
-  for (const path of ["/", "/lookout/", "/room/"]) {
+  for (const path of ["/", "/lookout/", "/room/", "/off-the-road/"]) {
     await page.goto(path);
     const missing = await page.evaluate(() =>
       Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))
@@ -81,6 +81,7 @@ test("the top bar marks the page being read", async ({ page }) => {
     ["/", "The road"],
     ["/lookout/", "The lookout"],
     ["/room/", "The Room"],
+    ["/off-the-road/", "Off the road"],
   ]) {
     await page.goto(path);
     await expect(page.locator('.top-link[aria-current="page"]')).toHaveText(name);
@@ -134,6 +135,111 @@ test("the support window opens from the foot of the page and takes nothing", asy
   await expect(box).toBeHidden();
   expect(problems).toEqual([]);
   await nothingKept(page);
+});
+
+test("support and the source stay in reach above the dashboard on every page, and cover nothing", async ({ page }) => {
+  const problems = watch(page);
+  for (const path of ["/", "/lookout/", "/room/", "/off-the-road/"]) {
+    await page.goto(path);
+    const strip = page.locator(".foot-strip");
+    await expect(strip).toHaveCSS("position", "fixed");
+    await expect(strip.getByRole("button", { name: "Support" })).toBeVisible();
+    await expect(strip.getByRole("link", { name: "Source on GitHub" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
+
+    /* It sits on the dashboard, inside the screen, and its words are inside it. */
+    const at = await page.evaluate(() => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const strip = box(document.querySelector(".foot-strip")!);
+      const words = Array.from(document.querySelectorAll(".foot-strip .foot-link")).map(box);
+      return {
+        strip: { top: strip.top, bottom: strip.bottom },
+        dashTop: box(document.querySelector(".dashboard")!).top,
+        wordsInside: words.every((w) => w.left >= 0 && w.right <= innerWidth && w.top >= strip.top - 1 && w.bottom <= strip.bottom + 1),
+        /* On the road, the way in is on the first screen. Nothing of it may lie under the strip. */
+        wayIn: Array.from(document.querySelectorAll(".hero-acts > *")).map((el) => box(el).bottom),
+      };
+    });
+    expect(Math.abs(at.strip.bottom - at.dashTop), `${path}: the strip sits on the dashboard`).toBeLessThanOrEqual(1);
+    expect(at.wordsInside, `${path}: the strip's words are inside it`).toBe(true);
+    for (const bottom of at.wayIn) expect(bottom, `${path}: the way in is clear of the strip`).toBeLessThanOrEqual(at.strip.top);
+
+    /* At the end of the page, the page's own foot is clear of it. */
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    const clear = await page.evaluate(
+      () => document.querySelector(".ride-foot")!.getBoundingClientRect().bottom <= document.querySelector(".foot-strip")!.getBoundingClientRect().top + 1,
+    );
+    expect(clear, `${path}: the foot of the page is clear of the strip`).toBe(true);
+  }
+  expect(problems).toEqual([]);
+  await nothingKept(page);
+});
+
+test("the strip is reached with the keyboard, and opens the support window from there", async ({ page }) => {
+  await page.goto("/lookout/");
+  /* Tab from the last thing at the foot of the page lands on the strip, which comes before the dashboard. */
+  await page.locator(".ride-foot .foot-link").last().focus();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest(".foot-strip"))).toBe(true);
+  await expect(page.locator(":focus")).toHaveText("Support");
+  await page.keyboard.press("Enter");
+  const box = page.locator('dialog[data-panel="support"]');
+  await expect(box).toBeVisible();
+  await expect(box).toContainText("Nothing on this site takes a payment.");
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await page.locator(".foot-strip .foot-link").first().focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toHaveText("Source on GitHub");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest(".dashboard"))).toBe(true);
+});
+
+test("off the road is a place of its own, reached from the top bar or the list of places", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("/");
+  const inBar = page.locator(".top-links").getByRole("link", { name: "Off the road" });
+  if (await inBar.isVisible()) {
+    await inBar.click();
+  } else {
+    /* A narrow screen: the menu opens the list of places, and it is there. */
+    await page.locator(".top-menu").click();
+    await page.locator('dialog[data-panel="goto"]').getByRole("link", { name: "Off the road" }).click();
+  }
+  await expect(page).toHaveURL(/\/off-the-road\/$/);
+  await expect(page.locator("h1")).toHaveText("You have wandered off the road.");
+  await expect(page.locator(".off-road")).toContainText("This is where a wrong address lands.");
+  await expect(page.locator(".off-road")).toContainText("You are never lost here.");
+  await expect(page.locator(".off-road .onward li")).toHaveCount(4);
+  await expect(page.locator('.top-link[aria-current="page"]')).toHaveText("Off the road");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await page.locator(".off-road").getByRole("link", { name: "Back to the road" }).click();
+  await expect(page.locator("h1")).toHaveText("There's room in the car.");
+  expect(problems).toEqual([]);
+  await nothingKept(page);
+});
+
+test("a wrong address says so, sets out every way on, and lights its own name in the top bar", async ({ page }, info) => {
+  const left: string[] = [];
+  page.on("pageerror", (e) => left.push(`page: ${e.message}`));
+  page.on("request", (r) => {
+    if (!r.url().startsWith(RIDE) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) left.push(`left the site: ${r.url()}`);
+  });
+  const answer = await page.goto("/no-such-place/");
+  expect(answer?.status()).toBe(404);
+  await expect(page.locator("h1")).toHaveText("You have wandered off the road.");
+  await expect(page.locator(".off-road")).toContainText("Nothing is at this address.");
+  await expect(page.locator(".off-road")).toContainText("You are never lost here.");
+  await expect(page.locator(".off-road .onward li")).toHaveCount(4);
+  await expect(page.locator(".off-road").getByRole("link", { name: "The Room" })).toHaveAttribute("href", /\/room\/$/);
+  if (info.project.name === "desktop") {
+    /* No page of the bar has this address, yet the bar still says where the reader is. */
+    await expect(page.locator('.top-link[aria-current="page"]')).toHaveCount(0);
+    const lit = await page.evaluate(() => getComputedStyle(document.querySelector('.top-link[href$="/off-the-road/"]')!, "::after").transform);
+    expect(lit).not.toBe("matrix(0, 0, 0, 1, 0, 0)");
+  }
+  await page.locator(".off-road").getByRole("link", { name: "The lookout" }).click();
+  await expect(page.locator("h1")).toHaveText("The lookout");
+  expect(left).toEqual([]);
 });
 
 test("a long panel has a button that jumps to its end and back to its top", async ({ page }) => {
@@ -258,11 +364,14 @@ test("the time machine lists every version, and says which one this is", async (
 
 test("no page scrolls sideways at 320 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const path of ["/", "/lookout/", "/room/"]) {
+  for (const path of ["/", "/lookout/", "/room/", "/off-the-road/"]) {
     await page.goto(path);
     await page.waitForTimeout(400);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(wide, path).toBeLessThanOrEqual(321);
+    /* The strip that stays is held in place, so it could run off the edge without widening the page. Its last word must not. */
+    const right = await page.evaluate(() => document.querySelector(".foot-strip .foot-link:last-child")!.getBoundingClientRect().right);
+    expect(right, `${path}: the strip's last word`).toBeLessThanOrEqual(320);
   }
 });
 
@@ -362,4 +471,14 @@ test("with scripts switched off the words, the car and the way to write are all 
   await expect(page.locator("#offering ol.steps li").first()).toBeVisible();
   await expect(page.locator("#rules")).toContainText("Three hours.");
   await context.close();
+});
+
+test("a shared link shows a picture of the first screen, and the picture is in the build", async ({ page, request }) => {
+  await page.goto("/");
+  /* Named in full, as a link preview needs: the address the preview is served at, then the file. */
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/.+\/og\/the-road\.jpg$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  const picture = await request.get("og/the-road.jpg");
+  expect(picture.status()).toBe(200);
+  expect(picture.headers()["content-type"]).toContain("image/jpeg");
 });

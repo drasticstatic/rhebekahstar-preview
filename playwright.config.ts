@@ -10,6 +10,10 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Build both first:  npm run build:faces      Then:  npm run test:smoke
  *
+ * If another site on this computer is being served on one of those ports, the
+ * tests cannot start. Give them another, and nothing else changes:
+ *   RIDE_PORT=4181 HOLDING_PORT=4182 npm run test:smoke
+ *
  * Four conditions: a desktop, the same with reduced motion, a phone, and a
  * desktop with 3D switched off. A fifth, "voice", tests the listening with a
  * stand-in microphone made inside the page (tests/standin-mic.ts). It never
@@ -17,8 +21,11 @@ import { defineConfig, devices } from "@playwright/test";
  * Do not add the browser's own made-up-microphone options here: on a Mac they
  * still reach for the real device.
  */
-export const RIDE = "http://127.0.0.1:4173";
-export const HOLDING = "http://127.0.0.1:4174";
+const port = (asked: string | undefined, usual: number) => (asked && /^\d{2,5}$/.test(asked) ? Number(asked) : usual);
+const ridePort = port(process.env.RIDE_PORT, 4173);
+const holdingPort = port(process.env.HOLDING_PORT, 4174);
+export const RIDE = `http://127.0.0.1:${ridePort}`;
+export const HOLDING = `http://127.0.0.1:${holdingPort}`;
 
 export default defineConfig({
   testDir: "./tests",
@@ -29,8 +36,8 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: `${RIDE}/`, trace: "retain-on-failure" },
   webServer: [
-    { command: "node scripts/serve-out.mjs 4173", url: `${RIDE}/`, reuseExistingServer: false, timeout: 30_000 },
-    { command: "node scripts/serve-out.mjs 4174 --dir out-holding", url: `${HOLDING}/`, reuseExistingServer: false, timeout: 30_000 },
+    { command: `node scripts/serve-out.mjs ${ridePort}`, url: `${RIDE}/`, reuseExistingServer: false, timeout: 30_000 },
+    { command: `node scripts/serve-out.mjs ${holdingPort} --dir out-holding`, url: `${HOLDING}/`, reuseExistingServer: false, timeout: 30_000 },
   ],
   projects: [
     { name: "desktop", testIgnore: /voice\.spec/, use: { ...devices["Desktop Chrome"] } },

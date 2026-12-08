@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   reactStrictMode: true,
+  // Stops Next's build from handing an upgrade to an AI agent; upgrades come as pinned, tested PRs.
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;

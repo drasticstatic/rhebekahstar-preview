@@ -4,7 +4,7 @@ import { Sorts_Mill_Goudy, Ysabeau_Office } from "next/font/google";
 import RideShell from "@/components/chrome/RideShell";
 import { site } from "@/data/site";
 import { hero } from "@/data/session";
-import { listed, show } from "@/util/face";
+import { PREVIEW, listed, show } from "@/util/face";
 import "./globals.css";
 import "./ride.css";
 import "./holding.css";
@@ -36,6 +36,11 @@ const mark =
   `<path d="M4 23C4 13.6 9.2 7 16 7s12 6.6 12 16h-2.2C25.8 15.6 21.6 10.6 16 10.6S6.2 15.6 6.2 23z" fill="${site.tone.onDark}"/>` +
   `<circle cx="16" cy="21" r="2.6" fill="${site.tone.onDark}"/></svg>`;
 
+/* The picture a link to this site shows when it is shared. It has to be named in full, so it reads the address
+   this face is served at. The holding page names none. */
+const home = PREVIEW ? site.previewUrl : site.ownUrl;
+const card = show && home ? `${home}${site.card.file}` : "";
+
 export const metadata: Metadata = {
   title: show ? { default: site.organisation, template: `%s | ${site.organisation}` } : site.organisation,
   description: show ? hero.lede : site.holding.title,
@@ -43,6 +48,18 @@ export const metadata: Metadata = {
   robots: listed ? { index: true, follow: true } : { index: false, follow: false },
   icons: { icon: [{ url: `data:image/svg+xml,${encodeURIComponent(mark)}`, type: "image/svg+xml" }] },
   referrer: "no-referrer",
+  ...(card
+    ? {
+        openGraph: {
+          type: "website",
+          title: site.organisation,
+          description: hero.lede,
+          url: home,
+          images: [{ url: card, width: 1200, height: 630, alt: site.card.alt }],
+        },
+        twitter: { card: "summary_large_image", title: site.organisation, description: hero.lede, images: [card] },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

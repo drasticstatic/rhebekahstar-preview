@@ -14,7 +14,7 @@ const phrases = readFileSync("scripts/teaser-sentinels.txt", "utf8")
   .map((line) => line.trim())
   .filter((line) => line && !line.startsWith("#"));
 
-for (const path of ["/", "/room/", "/about/", "/work/", "/contact/"]) {
+for (const path of ["/", "/room/", "/off-the-road/", "/about/", "/work/", "/contact/"]) {
   test(`${path} shows the holding page and nothing of the ride`, async ({ page }) => {
     const problems: string[] = [];
     page.on("console", (m) => {
@@ -52,4 +52,10 @@ test("the holding page links to the preview and says what the hum does before it
   await expect(page.getByRole("link", { name: "See it being built" })).toHaveAttribute("href", /rhebekahstar-preview/);
   await expect(page.getByRole("button", { name: "Hum a note" })).toBeVisible();
   await expect(page.locator(".hum-note")).toContainText("Nothing is recorded, kept or sent.");
+});
+
+test("the holding page names no picture of the ride for a shared link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(0);
 });

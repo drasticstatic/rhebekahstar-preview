@@ -21,6 +21,9 @@
 
   --gutter: clamp(1.25rem, 5vw, 6rem);
   --dash-h: 3.5rem;
+  /* The thin strip that stays above the dashboard, and the two of them together: all that stays at the bottom. */
+  --strip-h: 1.75rem;
+  --stay-h: calc(var(--dash-h) + var(--strip-h));
   --nav-h: 4.5rem;
   --road-h: 46svh;
 
@@ -137,7 +140,7 @@ html[data-face="ride"] body {
   font-size: 1.125rem;
   line-height: 1.6;
   font-variant-numeric: lining-nums;
-  padding-bottom: var(--dash-h);
+  padding-bottom: var(--stay-h);
 }
 
 .instr {
@@ -373,6 +376,17 @@ html[data-scene="3d"] .sky-stage {
 }
 
 .top-link[aria-current="page"]::after {
+  height: 2px;
+  transform: scaleX(1);
+  box-shadow: 0 0 0.9rem var(--accent);
+}
+
+/* A wrong address is off the road too, so that name is lit there as well: the bar always says where the reader is. */
+html:has(.off-road[data-off-road="wrong"]) .top-link[href$="/off-the-road/"] {
+  color: var(--ink);
+}
+
+html:has(.off-road[data-off-road="wrong"]) .top-link[href$="/off-the-road/"]::after {
   height: 2px;
   transform: scaleX(1);
   box-shadow: 0 0 0.9rem var(--accent);
@@ -1015,6 +1029,57 @@ html[data-face="ride"] .time-machine h3 {
   fill: currentColor;
 }
 
+/* ---------- The strip that stays ---------- */
+
+/*
+ * A thin strip above the dashboard, on every page: support and the source, in words, so that neither has to be
+ * looked for at the foot of a long page. The foot of the page keeps them too. The strip is quiet whenever the
+ * dashboard is (lights down, and while someone sits in the Room). No blur here, as on the top bar: the scene in
+ * three.js runs under it, so its ground is nearly whole instead.
+ */
+.foot-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--dash-h);
+  z-index: 50;
+  height: var(--strip-h);
+  border-top: 1px solid var(--rule);
+  background: color-mix(in oklab, var(--ground) 96%, transparent);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: opacity 0.6s;
+}
+
+.foot-strip-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0 1.4rem;
+  height: 100%;
+}
+
+/* Each is as tall as the strip. Its words start on the page's own left edge, and its focus ring is drawn inside it, clear of the dashboard. */
+.foot-strip .foot-link {
+  gap: 0.45rem;
+  min-height: 0;
+  padding: 0 0.4rem;
+  white-space: nowrap;
+}
+
+.foot-strip .foot-link:first-child {
+  margin-left: -0.4rem;
+}
+
+.foot-strip .foot-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.foot-strip .foot-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -1131,7 +1196,8 @@ html[data-face="ride"] :focus-visible {
   min-height: calc(100svh - var(--dash-h) - var(--nav-h));
   display: flex;
   flex-direction: column;
-  padding-block: clamp(2.5rem, 9svh, 6.5rem) clamp(2rem, 6svh, 4rem);
+  /* The strip that stays lies over the foot of the first screen, so the foot keeps at least that much room clear. */
+  padding-block: clamp(2.5rem, 9svh, 6.5rem) max(clamp(2rem, 6svh, 4rem), calc(var(--strip-h) + 0.25rem));
 }
 
 .hero-inner {
@@ -1233,7 +1299,7 @@ html[data-scene="3d"] .hero :is(.greeting, .lede, .hero-facts) {
  */
 @media (max-width: 40rem) {
   html[data-face="ride"] .hero {
-    padding-block: 1.25rem 1.5rem;
+    padding-block: 1.25rem calc(var(--strip-h) + 0.5rem);
   }
 
   /* The words, the car behind them and the way in are ordered among themselves here. */
@@ -1288,7 +1354,7 @@ html[data-scene="3d"] .hero :is(.greeting, .lede, .hero-facts) {
   }
 
   html[data-face="ride"] .hero {
-    padding-block: 0.5rem 1rem;
+    padding-block: 0.5rem calc(var(--strip-h) + 0.25rem);
   }
 }
 
@@ -1853,6 +1919,34 @@ html[data-face="ride"] .hour h3 {
   }
 }
 
+/* ---------- Off the road: a wrong address, and a place of its own ---------- */
+
+/* Set as the Room is: the words keep to the left, on the veil, and the sky has the rest. The ways on are the road's end's list. */
+.off-road {
+  position: relative;
+  flex: 1;
+  padding-block: clamp(1.5rem, 6svh, 4rem) 5rem;
+}
+
+.off-road .col {
+  max-width: 44rem;
+}
+
+html[data-face="ride"] .off-road h1 {
+  max-width: 11em;
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+}
+
+.off-road .lead {
+  max-width: 31rem;
+}
+
+/* The line the page is for. It is said in full ink, not as a note. */
+.off-road-never {
+  font-weight: 500;
+}
+
 /* ---------- The lookout ---------- */
 
 .lookout {
@@ -1860,7 +1954,7 @@ html[data-face="ride"] .hour h3 {
   min-height: 130svh;
   display: flex;
   align-items: flex-end;
-  padding-block: 20svh calc(var(--dash-h) + 8svh);
+  padding-block: 20svh calc(var(--stay-h) + 8svh);
 }
 
 .lookout .col {
@@ -1878,7 +1972,7 @@ html[data-face="ride"] .lookout h1 {
 
 .lookout-first {
   min-height: calc(100svh - var(--nav-h));
-  padding-block: 14svh calc(var(--dash-h) + 5svh);
+  padding-block: 14svh calc(var(--stay-h) + 5svh);
 }
 
 /* The road's end: where the road goes on to. */
@@ -2396,7 +2490,7 @@ html[data-scene="3d"] .ride-sec[data-live] {
   min-height: 92svh;
   display: flex;
   align-items: center;
-  padding-block: 16svh calc(var(--dash-h) + 12svh);
+  padding-block: 16svh calc(var(--stay-h) + 12svh);
 }
 
 .sign-off::before {
@@ -2899,7 +2993,7 @@ html[data-seen] .dashboard::before {
 .find-robin {
   position: fixed;
   left: clamp(0.75rem, 3vw, 2.5rem);
-  bottom: calc(var(--dash-h) - 3px);
+  bottom: calc(var(--stay-h) - 3px);
   z-index: 49;
   pointer-events: none;
 }
@@ -2907,7 +3001,7 @@ html[data-seen] .dashboard::before {
 .find-glass {
   position: fixed;
   right: clamp(1rem, 4vw, 3rem);
-  bottom: calc(var(--dash-h) + 1rem);
+  bottom: calc(var(--stay-h) + 1rem);
   z-index: 49;
   pointer-events: none;
   filter: drop-shadow(0 0 1.2rem color-mix(in oklab, var(--sp-5) 60%, transparent));
@@ -2948,11 +3042,11 @@ html[data-lights="down"] .top-bar:focus-within :is(.top-links, .top-tools) {
   pointer-events: auto;
 }
 
-html[data-lights="down"] .dashboard {
+html[data-lights="down"] :is(.dashboard, .foot-strip) {
   opacity: 0.4;
 }
 
-html[data-lights="down"] .dashboard:is(:hover, :focus-within) {
+html[data-lights="down"] :is(.dashboard, .foot-strip):is(:hover, :focus-within) {
   opacity: 1;
 }
 
@@ -3087,11 +3181,11 @@ html:has(.room[data-sitting]) :is(.top-bar, .ride-foot) {
   transition: opacity 2.5s ease;
 }
 
-html:has(.room[data-sitting]) .dashboard {
+html:has(.room[data-sitting]) :is(.dashboard, .foot-strip) {
   opacity: 0.3;
 }
 
-html:has(.room[data-sitting]) :is(.top-bar, .dashboard):is(:hover, :focus-within) {
+html:has(.room[data-sitting]) :is(.top-bar, .dashboard, .foot-strip):is(:hover, :focus-within) {
   opacity: 1;
 }
 

@@ -34,6 +34,8 @@ It shows a night sky with the real shapes of Scorpius, Sagittarius, Orion and Si
 - "Sing to the sky" and "Hum a note" listen through the microphone only when pressed, on the page only. Nothing is recorded, kept or sent.
 - The car is original, as a drawing and as a model. It carries no maker's name, badge or mascot.
 - On a computer that can draw it well, the car, the road, the land and the sky are a scene drawn in 3D, in both schemes. It is fetched only where it will run, and the road stands empty until its car arrives. A phone or a tablet keeps the drawing and is offered the scene ("See the road in 3D" on the first screen, "3D" on the dashboard): it is fetched only when asked for. A slower machine and reduced motion keep the drawing, and the scene steps back to the drawing by itself if it cannot keep up.
+- A wrong address is not a dead end. It shows "Off the road", a page that says so and sets out every way on. The same page has an address of its own, in the top bar.
+- "Support" and "Source on GitHub" stay on a thin strip above the dashboard on every page, and are at the foot of each page too.
 - Earlier versions of the site are kept as they were. "Earlier versions", in the ribbon across the top of the preview, lists them.
 - A place kept for Rhebe to fill (a photograph, a note, a link) shows on the preview as a dashed box. On the site itself an empty place is simply not there.
 
@@ -49,7 +51,7 @@ To change what the site says, change the words between the quote marks in `src/d
 | `sky.ts` | the stars, their figures and the note for each |
 | `room.ts`, `voice.ts` | the Room, the quoted phrases, the note the site is tuned to |
 | `circles.ts`, `openings.ts`, `finds.ts`, `dash.ts` | the groups, the coming week's spaces, the small hidden things, the dashboard's words |
-| `chrome.ts`, `support.ts` | the top bar, the panels that open over a page, the foot of a page, and the support window |
+| `chrome.ts`, `support.ts` | the top bar, the panels that open over a page, the foot of a page, the thin strip that stays above the dashboard, the page a wrong address lands on ("Off the road"), and the support window |
 | `prayer.ts`, `about.ts` | a prayer, and the places kept for Rhebe's own words and pictures |
 | `reo.ts` | the few everyday words of te reo Māori the site uses, and where each was checked |
 | `lineage.ts` | the earlier versions of the site that are kept |
@@ -80,6 +82,8 @@ npm run test:smoke
 ```
 
 To look at it on your own computer: `npm run build:preview`, then `node scripts/serve-out.mjs`, then open the address it prints. Stop it with Ctrl-C.
+
+The picture a link to the site shows when it is shared is `public/og/the-road.jpg`, a still of the first screen. When the first screen changes, make it again: `npm run build:faces`, then `node scripts/make-og.mjs`, and look at it before it is committed.
 
 ## Suggest a change
 

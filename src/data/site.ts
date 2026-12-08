@@ -69,6 +69,10 @@ export interface Site {
   ready: boolean;
   /** The preview's own address, linked from the holding page. Empty hides the link. */
   previewUrl: string;
+  /** The web address the whole site is served at once `ready` is true. Only the picture for link previews reads it. */
+  ownUrl: string;
+  /** The picture a link to the site shows when it is shared, and the words that describe it. */
+  card: { file: string; alt: string };
   supportAddress: string;
   supportNetwork: string;
   supportNote: string;
@@ -167,6 +171,15 @@ export const site: Site = {
   /* Where the preview lives. The holding page links to it. Leave empty ("") to hide the link. */
   previewUrl: "https://drasticstatic.github.io/rhebekahstar-preview/",
 
+  /* The web address of the whole site, once it is shown. A link preview has to name its picture in full. */
+  ownUrl: "https://rhebekahstar.github.io/",
+
+  /*
+   * The picture a link shows when it is shared: the first screen, drawn. It is made by scripts/make-og.mjs and kept
+   * in public/og/. The holding page names no picture: it would say more than the page does.
+   */
+  card: { file: "og/the-road.jpg", alt: "A long silver car at night, its rear door open and lit from inside, under the Milky Way." },
+
   /*
    * The owner's own wallet address, and the network it is on. The support panel
    * appears only when both are filled in, so nobody sends to the wrong network.
@@ -222,7 +235,10 @@ export const site: Site = {
     line: "A preview. {name}, a friend, set this up as a gift. The words are a draft from one conversation, and Rhebe decides what stays.",
   },
 
-  /* The page shown for an address that does not exist. */
+  /*
+   * The page shown for an address that does not exist. `back` is the first of the ways on that the page sets out.
+   * The rest of its words, and its name in the top bar, are `offRoad` in chrome.ts.
+   */
   notFound: {
     title: "You have wandered off the road.",
     line: "Nothing is at this address. The car will come back round.",

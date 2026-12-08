@@ -61,5 +61,36 @@ for (const scheme of ["night", "daybreak"] as const) {
     expect(ratio(colours.onAccent, colours.accent), "the words on the main action").toBeGreaterThanOrEqual(4.5);
     /* The accent is also used for small marks and a chosen item, on the ground. */
     expect(ratio(colours.accent, colours.ground), "the accent as a mark on the ground").toBeGreaterThanOrEqual(4.5);
+
+    /*
+     * The strip that stays above the dashboard. Its ground lets a little of the page through, so its words are
+     * measured as the page paints them, against that ground over the worst that could lie behind it: white, and black.
+     */
+    const strip = await page.evaluate(() => {
+      const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const rgba = (colour: string) => {
+        probe.clearRect(0, 0, 1, 1);
+        probe.fillStyle = colour;
+        probe.fillRect(0, 0, 1, 1);
+        return Array.from(probe.getImageData(0, 0, 1, 1).data);
+      };
+      const box = document.querySelector(".foot-strip")!;
+      /* A word changes colour over a fifth of a second when the scheme changes. It is measured once it has arrived. */
+      box.getAnimations({ subtree: true }).forEach((change) => change.finish());
+      return {
+        ground: rgba(getComputedStyle(box).backgroundColor),
+        words: Array.from(box.querySelectorAll(".foot-link")).map((el) => rgba(getComputedStyle(el).color)),
+      };
+    });
+    expect(strip.words.length, "the strip's words").toBeGreaterThanOrEqual(1);
+    const through = 1 - strip.ground[3] / 255;
+    expect(through, "how much of the page shows through the strip").toBeLessThanOrEqual(0.1);
+    for (const behind of [255, 0]) {
+      const ground = strip.ground.slice(0, 3).map((v) => v * (1 - through) + behind * through);
+      for (const word of strip.words) {
+        expect(word[3], "the strip's words are whole, not faded").toBe(255);
+        expect(ratio(word.slice(0, 3), ground), `the strip's words on its ground, over ${behind ? "white" : "black"}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 }

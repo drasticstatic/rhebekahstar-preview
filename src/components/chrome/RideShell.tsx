@@ -33,9 +33,10 @@ import { PREVIEW } from "@/util/face";
 
 /**
  * Everything that surrounds a page of the ride: the sky behind it, the bar
- * at the top, the panels that open over it, the foot of the page and the
- * dashboard along the bottom. This part runs on the server side and hands
- * words down as it goes; the moving parts never read src/data themselves.
+ * at the top, the panels that open over it, the foot of the page, the thin
+ * strip that stays above the dashboard, and the dashboard along the bottom.
+ * This part runs on the server side and hands words down as it goes; the
+ * moving parts never read src/data themselves.
  */
 export default function RideShell({ children }: { children: ReactNode }) {
   const [before, after = ""] = site.preview.line.split("{name}");
@@ -54,7 +55,7 @@ export default function RideShell({ children }: { children: ReactNode }) {
   /* The star map, as shapes only, for the scene in three.js. The words stay here. */
   const skyInput = toSkyInput(figures);
 
-  /* Every place there is to go: the pages, and the parts of them. A part that is not on its page is left out. */
+  /* Every place there is to go: the pages, and the parts of them. A part that is not on its page is left out. Off the road comes last. */
   const hasAbout = PREVIEW || about.words.length > 0 || about.pictures.length > 0;
   const places = [
     { href: "/", label: dash.nav.road, page: true },
@@ -68,6 +69,7 @@ export default function RideShell({ children }: { children: ReactNode }) {
     ...(prayer.on ? [{ href: "/lookout/#prayer", label: dash.nav.prayer }] : []),
     ...(hasAbout ? [{ href: "/lookout/#about", label: dash.nav.about }] : []),
     { href: "/room/", label: dash.nav.room, page: true },
+    { href: chrome.offRoad.href, label: chrome.offRoad.label, page: true },
   ];
 
   const source = PREVIEW ? chrome.foot.source.preview : chrome.foot.source.site;
@@ -88,7 +90,7 @@ export default function RideShell({ children }: { children: ReactNode }) {
           </>
         }
         pagesLabel={site.ui.menu}
-        pages={chrome.pages}
+        pages={[...chrome.pages, { href: chrome.offRoad.href, label: chrome.offRoad.label }]}
         how={chrome.how}
         preview={PREVIEW ? chrome.preview.badge : null}
         menu={chrome.menu.open}
@@ -117,21 +119,17 @@ export default function RideShell({ children }: { children: ReactNode }) {
           </p>
           <div className="ride-foot-links">
             {site.footer ? <span>{site.footer}</span> : null}
-            {support.on ? (
-              <PanelButton name="support" className="foot-link">
-                <HandHeart aria-hidden="true" />
-                {chrome.foot.support}
-              </PanelButton>
-            ) : null}
-            <a className="foot-link" href={source} rel="noopener noreferrer">
-              <svg className="gh-mark" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-              </svg>
-              {chrome.foot.source.label}
-            </a>
+            <SupportAndSource source={source} />
           </div>
         </div>
       </footer>
+
+      {/* The strip that stays: support and the source, in reach on every page without scrolling to its foot. */}
+      <div className="foot-strip instr" role="group" aria-label={chrome.foot.stays}>
+        <div className="foot-strip-row shell">
+          <SupportAndSource source={source} />
+        </div>
+      </div>
 
       <RoadLine />
       <Dashboard words={dash} zone={drives.zone} />
@@ -201,6 +199,26 @@ export default function RideShell({ children }: { children: ReactNode }) {
       </Panel>
 
       <Finds switches={finds} />
+    </>
+  );
+}
+
+/** Support, which opens the window of ways to give, and the way to the source. At the foot of a page, and on the strip that stays. */
+function SupportAndSource({ source }: { source: string }) {
+  return (
+    <>
+      {support.on ? (
+        <PanelButton name="support" className="foot-link">
+          <HandHeart aria-hidden="true" />
+          {chrome.foot.support}
+        </PanelButton>
+      ) : null}
+      <a className="foot-link" href={source} rel="noopener noreferrer">
+        <svg className="gh-mark" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+        </svg>
+        {chrome.foot.source.label}
+      </a>
     </>
   );
 }
